@@ -7,7 +7,7 @@
  */
 export const positioningDetails: Record<string, string> = {
   "Technically qualified":
-    "Anchorline is led by a practicing Project Manager with a B.Eng. in Civil Engineering (Federal University of Technology, Owerri), an MSc in Construction Management (Nile University), and a Construction Management specialisation from Columbia University, plus over half a decade of hands-on experience on luxury residential and mixed-use developments. That means every site visit is a technical assessment, not just a photo op: real reinforcement, formwork, and finishing issues get caught because the person looking knows what they're looking at.",
+    "Anchorline is led by a Project Manager who holds a B.Eng. in Civil Engineering (Federal University of Technology, Owerri), graduated from Nile University with an MSc in Construction Management, and completed a Construction Management specialisation at Columbia University, with over half a decade of hands-on experience on luxury residential and mixed-use developments. That means every site visit is a technical assessment, not just a photo op: real reinforcement, formwork, and finishing issues get caught because the person looking knows what they're looking at.",
   "Independent":
     "Anchorline has no commercial relationship with your contractor or developer, no referral fee, and no incentive to soften a report. We're engaged directly by you, report only to you, and our value depends entirely on being trusted to say what we actually saw, even when that's inconvenient for the person building your project.",
   "Transparent":
