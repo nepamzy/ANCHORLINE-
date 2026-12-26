@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { SiteLineDiagram } from "./SiteLineDiagram";
 import { HeroStats } from "./HeroStats";
 import { HeroLines } from "./HeroLines";
+import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
 import { business, contactNav, trustPillars, heroRotatingLines } from "@/content/site";
 
 /**
@@ -103,9 +104,10 @@ export function Hero({
       <section className="bg-navy-950">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-[6vw] pt-12 pb-16 sm:pt-16 sm:pb-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.4em] text-gold-400">
-              {business.location.toUpperCase()} &middot; INDEPENDENT CONSTRUCTION OVERSIGHT
-            </p>
+            <div className="flex items-center gap-2">
+              <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-400" />
+              <p className="text-sm font-medium text-paper/70">{business.location}, independent construction oversight</p>
+            </div>
 
             <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6vw,4.25rem)] leading-[0.98] font-bold tracking-tight text-paper">
               {nameLead} <span className="text-gold-400">{nameAccent}</span>

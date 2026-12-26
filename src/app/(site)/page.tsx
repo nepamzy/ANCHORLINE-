@@ -8,7 +8,6 @@ import { TrustStrip } from "@/components/sections/TrustStrip";
 import { WhyAnchorlineList } from "@/components/sections/WhyAnchorlineList";
 import { HowItWorksScroller } from "@/components/sections/HowItWorksScroller";
 import { TierCard } from "@/components/sections/TierCard";
-import { Reveal } from "@/components/motion/Reveal";
 import { business } from "@/content/site";
 import { getHomeContent, getHowItWorksContent, getServicesContent, getContactInfo } from "@/lib/content";
 import { siteUrl } from "@/lib/site-url";
@@ -58,20 +57,16 @@ export default async function Home() {
 
       {/* Service tier snapshot */}
       <Section variant="paper">
-        <Reveal>
-          <SectionHeading
-            eyebrow="Service tiers"
-            title="A tier for however involved you want us to be"
-            description="Watch, Verify, and Manage: fees are tailored to project scope, location, and visit frequency. Tap a tier for the full details."
-          />
-        </Reveal>
+        <SectionHeading
+          eyebrow="Service tiers"
+          title="A tier for however involved you want us to be"
+          description="Watch, Verify, and Manage: fees are tailored to project scope, location, and visit frequency. Tap a tier for the full details."
+        />
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {tiers.map((t, i) => (
-            <Reveal key={t.name} delayMs={i * 80}>
-              <Link href={`/services/${t.name.toLowerCase()}`} className="block h-full">
-                <TierCard tier={t} />
-              </Link>
-            </Reveal>
+          {tiers.map((t) => (
+            <Link key={t.name} href={`/services/${t.name.toLowerCase()}`} className="block h-full">
+              <TierCard tier={t} />
+            </Link>
           ))}
         </div>
       </Section>
@@ -86,13 +81,11 @@ export default async function Home() {
 
       {/* How it works teaser — text-only, scroll-lit steps, no photo */}
       <Section variant="offwhite">
-        <Reveal>
-          <SectionHeading
-            eyebrow="Process"
-            title="How it works"
-            description="From first enquiry to ongoing reporting, in five clear steps."
-          />
-        </Reveal>
+        <SectionHeading
+          eyebrow="Process"
+          title="How it works"
+          description="From first enquiry to ongoing reporting, in five clear steps."
+        />
         <div className="mx-auto mt-10 max-w-2xl">
           <HowItWorksScroller steps={steps} limit={4} />
         </div>

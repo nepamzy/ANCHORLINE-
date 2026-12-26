@@ -42,7 +42,7 @@ export function HowItWorksTabs({ steps, limit }: { steps: HowItWorksStep[]; limi
       </div>
 
       <div className="mt-8 rounded-card border border-line bg-paper p-6 sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">
+        <p className="text-sm font-semibold text-gold-600">
           Step {current.step} of {shown.length}
         </p>
         <p className="mt-3 max-w-2xl text-lg text-navy-900">{current.body}</p>
