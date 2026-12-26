@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { PageHero } from "@/components/ui/PageHero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Marker } from "@/components/ui/Marker";
+import { Flow } from "@/components/motion/Flow";
 import { CTABanner } from "@/components/sections/CTABanner";
-import { Reveal } from "@/components/motion/Reveal";
+import { Container } from "@/components/ui/Container";
+import { Photo } from "@/components/ui/Photo";
+import { Seen } from "@/components/motion/Seen";
+import { SiteFilm } from "@/components/sections/SiteFilm";
 import { business } from "@/content/site";
 import { getAboutContent } from "@/lib/content";
 import { siteVisitPhotos, siteVisitVideos } from "@/content/site-visits";
+import { siteVisitSizes } from "@/content/site-visit-sizes";
 
 export const metadata: Metadata = {
   title: "About",
@@ -17,6 +21,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
+type SitePhoto = (typeof siteVisitPhotos)[number];
+
+/** Uncropped photos vary a lot in height, so each one goes to whichever column is shortest so far. */
+function balanceColumns(photos: readonly SitePhoto[], count: number): SitePhoto[][] {
+  const columns = Array.from({ length: count }, () => ({ height: 0, photos: [] as SitePhoto[] }));
+  for (const photo of photos) {
+    const [width, height] = siteVisitSizes[photo.src];
+    const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a));
+    shortest.photos.push(photo);
+    shortest.height += height / width + 0.15;
+  }
+  return columns.map((c) => c.photos);
+}
+
 export default async function AboutPage() {
   const aboutContent = await getAboutContent();
 
@@ -24,96 +42,103 @@ export default async function AboutPage() {
     <>
       <Breadcrumbs items={[{ label: "About" }]} />
 
-      <PageHero eyebrow="About" title={business.name} description={business.tagline} bgImage={aboutContent.images.headerImage} />
+      <PageHero
+        title={business.name}
+        description={business.tagline}
+        bgImage={aboutContent.images.headerImage}
+      />
 
       <Section>
-        <Reveal className="max-w-3xl space-y-4 text-slate">
-          <p className="text-lg">{aboutContent.narrative}</p>
-          <p className="font-medium text-navy-900">
-            Why independent oversight matters: when you can&apos;t be on-site
-            yourself, you need someone reporting to you, not to your
-            contractor or developer.
-          </p>
-        </Reveal>
-
-        <div className="mt-10 grid gap-2 sm:grid-cols-2">
+        <p className="t-h3 max-w-[56ch] !leading-snug !font-medium !tracking-normal text-navy-900">
+          {aboutContent.narrative}
+        </p>
+        <ul className="mt-14 grid gap-x-12 gap-y-6 lg:grid-cols-2">
           {aboutContent.approach.map((a) => (
-            <div key={a} className="flex gap-3 border-t border-line py-4">
-              <Marker />
-              <span className="text-slate">{a}</span>
+            <li key={a} className="border-t-4 border-gold-500 pt-5 text-xl font-semibold text-navy-900">
+              {a}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <section className="grid bg-offwhite lg:grid-cols-[1fr_1.35fr]">
+        <Seen className="relative min-h-[34rem] lg:min-h-[52rem]">
+          <div className="seen-rise absolute inset-0">
+            <Photo
+              src="/assets/film/shot-31.jpg"
+              alt="Three-storey concrete frame with block walls rising behind scaffold, Abuja"
+              sizes="(min-width: 1024px) 43vw, 100vw"
+              position="38% center"
+            />
+          </div>
+        </Seen>
+        <div className="flex flex-col justify-center px-5 py-20 sm:px-8 lg:px-16 lg:py-28 xl:pr-[max(3rem,calc((100vw-88rem)/2+3rem))]">
+          <Flow text={business.principal} className="t-h1 max-w-[10ch] text-navy-900" />
+          <p className="mt-5 text-xl text-navy-900">Founder and lead consultant</p>
+          <ul className="mt-10">
+            {aboutContent.credentials.map((c) => (
+              <li key={c} className="border-t border-navy-900/20 py-4 text-lg text-ink">
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="relative h-[60svh] min-h-80">
+        <Photo src={aboutContent.images.bodyImage} alt="" sizes="100vw" />
+      </div>
+
+      <Section>
+        <div className="mb-14 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <Flow
+            text={`A real site ${business.principal.split(" ")[0]} worked on`}
+            className="t-h1 max-w-[12ch] text-navy-900"
+          />
+          <p className="max-w-[52ch] text-lg text-slate">
+            {siteVisitPhotos[0].siteName}, {siteVisitPhotos[0].location}: one of the projects {business.principal} worked
+            on in his construction-management career before founding Anchorline. This is not an Anchorline client project.
+          </p>
+        </div>
+        <div className="grid gap-x-5 sm:grid-cols-3">
+          {balanceColumns(siteVisitPhotos, 3).map((column, i) => (
+            <div key={i}>
+              {column.map((photo) => {
+                const [width, height] = siteVisitSizes[photo.src];
+                return (
+                  <figure key={photo.src} className="mb-8 sm:mb-10">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      width={width}
+                      height={height}
+                      sizes="(min-width: 640px) 33vw, 100vw"
+                      className="h-auto w-full"
+                    />
+                    <figcaption className="mt-2.5 font-semibold text-navy-900">{photo.caption}</figcaption>
+                  </figure>
+                );
+              })}
             </div>
           ))}
         </div>
       </Section>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={aboutContent.images.bodyImage} alt="" className="h-72 w-full object-cover sm:h-96" />
-
-      <Section variant="offwhite">
-        <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold-600">{business.principal}</p>
-            <p className="mt-1 text-sm text-slate">Founder &amp; lead consultant</p>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {aboutContent.credentials.map((c) => (
-              <div key={c} className="flex gap-3 border-t border-line py-4">
-                <Marker />
-                <span className="text-sm text-slate">{c}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      <Section>
-        <Reveal>
-          <SectionHeading
-            eyebrow="Hands-on experience"
-            title={`Photos and video from a real site ${business.principal.split(" ")[0]} worked on`}
-            description={`${business.principal} on site at the ${siteVisitPhotos[0].siteName} (${siteVisitPhotos[0].location}), one of the projects he worked on in his construction-management career before founding Anchorline. This is not an Anchorline client project.`}
-          />
-        </Reveal>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {siteVisitPhotos.map((photo, i) => (
-            <Reveal key={photo.src} delayMs={i * 40}>
-              <figure className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-                <img src={photo.src} alt={photo.alt} className="h-48 w-full object-cover" loading="lazy" />
-                <figcaption className="p-3">
-                  <p className="text-sm font-semibold text-navy-900">{photo.caption}</p>
-                </figcaption>
-              </figure>
-            </Reveal>
+      <section className="overflow-clip bg-navy-950 py-20 sm:py-28">
+        <Container>
+          <Flow text="The same site, moving" className="t-h2 text-paper" />
+        </Container>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Site videos"
+          className="scrollbar-hide mt-10 flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 sm:scroll-px-8 sm:px-8 lg:scroll-px-12 lg:px-12"
+        >
+          {siteVisitVideos.map((video) => (
+            <SiteFilm key={video.src} {...video} />
           ))}
         </div>
-
-        <div className="mt-10">
-          <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Video</p>
-          <div className="mt-4 grid gap-6 sm:grid-cols-2">
-            {siteVisitVideos.map((video, i) => (
-              <Reveal key={video.src} delayMs={i * 60}>
-                <figure className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-                  <video
-                    src={video.src}
-                    poster={video.poster}
-                    controls
-                    muted
-                    preload="metadata"
-                    playsInline
-                    className="aspect-video w-full bg-navy-950 object-cover"
-                  >
-                    Your browser does not support embedded video.
-                  </video>
-                  <figcaption className="p-3">
-                    <p className="text-sm font-semibold text-navy-900">{video.caption}</p>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </Section>
+      </section>
 
       <CTABanner />
     </>

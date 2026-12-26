@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { FloatingActions } from "@/components/layout/FloatingActions";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { Words } from "@/components/motion/Words";
 import { getServicesContent } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -20,11 +21,10 @@ export default async function NotFound() {
   return (
     <>
       <Header tiers={tiers} />
-      <main className="flex-1 pb-20">
+      <main className="flex-1">
         <Container className="flex min-h-[50vh] flex-col items-start justify-center py-24 sm:py-32">
-          <p className="font-mono text-xs tracking-[0.3em] text-gold-600 uppercase">404</p>
-          <h1 className="mt-4 max-w-xl font-display text-4xl font-medium tracking-tight text-navy-950 sm:text-5xl">
-            We couldn&apos;t find that page
+          <h1 className="t-h1 flow-load max-w-[14ch] text-navy-900">
+            <Words text="We couldn’t find that page" />
           </h1>
           <p className="mt-4 max-w-lg text-slate">
             The page you&apos;re looking for may have moved or no longer exists. Here are a few places to

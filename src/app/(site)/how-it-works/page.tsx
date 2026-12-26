@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Section } from "@/components/ui/Section";
+import { Flow } from "@/components/motion/Flow";
 import { CTABanner } from "@/components/sections/CTABanner";
-import { HowItWorksScroller } from "@/components/sections/HowItWorksScroller";
 import { getHowItWorksContent } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -14,23 +14,36 @@ export const metadata: Metadata = {
 };
 
 export default async function HowItWorksPage() {
-  const { steps: howItWorksSteps } = await getHowItWorksContent();
+  const { steps, images } = await getHowItWorksContent();
 
   return (
     <>
       <Breadcrumbs items={[{ label: "How It Works" }]} />
 
       <PageHero
-        eyebrow="Process"
         title="How it works"
-        description="Five steps from first enquiry to ongoing reporting."
-        bgImage="/assets/client-photos/pexels-lwhphoto-18153132.jpg"
+        description="From your first message to a report you can act on."
+        bgImage={images.headerImage}
+        bgPosition="center 30%"
       />
 
       <Section>
-        <div className="mx-auto max-w-2xl">
-          <HowItWorksScroller steps={howItWorksSteps} />
-        </div>
+        <ol>
+          {steps.map((s) => (
+            <li
+              key={s.step}
+              className="grid items-start gap-x-10 gap-y-4 border-t border-navy-900/20 py-12 first:border-0 first:pt-0 lg:grid-cols-[11rem_1.2fr_1fr] lg:py-16"
+            >
+              <Flow
+                as="p"
+                text={String(s.step)}
+                className="text-[clamp(5rem,11vw,10rem)] leading-[0.8] font-[680] tracking-tighter text-gold-500 [font-stretch:125%]"
+              />
+              <Flow text={s.title} className="t-h1 text-navy-900" />
+              <p className="max-w-[44ch] text-xl text-slate lg:pt-3">{s.body}</p>
+            </li>
+          ))}
+        </ol>
       </Section>
 
       <CTABanner />

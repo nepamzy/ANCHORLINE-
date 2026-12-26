@@ -1,36 +1,37 @@
 import { Button } from "@/components/ui/Button";
+import { FloatingDock } from "./FloatingDock";
 import { contactNav } from "@/content/site";
 import { getContactInfo, whatsappHrefFor } from "@/lib/content";
 
 /**
  * Small pill CTAs docked to the bottom edge of the viewport on every
- * public page, replacing the header's WhatsApp/Get a Quote buttons per
+ * public page, replacing the header's WhatsApp/Get a quote buttons per
  * instruction — "hanging on the base" rather than sitting in big boxes
- * up top. The WhatsApp CTA reads "Book a Consultation" but still opens
+ * up top. The WhatsApp CTA reads "Book a consultation" but still opens
  * the WhatsApp inbox.
  */
 export async function FloatingActions() {
   const { whatsappNumber } = await getContactInfo();
 
   return (
-    <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center gap-2 px-4">
+    <FloatingDock>
       <Button
         href={whatsappHrefFor(whatsappNumber)}
         variant="whatsapp"
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Book a consultation on WhatsApp: ${whatsappNumber}`}
-        className="rounded-full px-4 py-2.5 text-xs shadow-lg"
+        className="pointer-events-auto rounded-full px-5 py-2.5 text-sm shadow-lg"
       >
-        Book a Consultation
+        Book a consultation
       </Button>
       <Button
         href={contactNav.href}
         variant="gold"
-        className="rounded-full px-4 py-2.5 text-xs shadow-lg"
+        className="pointer-events-auto rounded-full px-5 py-2.5 text-sm shadow-lg"
       >
-        Get a Quote
+        Get a quote
       </Button>
-    </div>
+    </FloatingDock>
   );
 }

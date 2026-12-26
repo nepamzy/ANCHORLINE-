@@ -1,7 +1,7 @@
 // Anchorline service worker — enables "Add to Home Screen" / app install
-// and receives Web Push notifications. No offline caching: the site is
-// rendered dynamically (CMS-driven, force-dynamic), so caching pages
-// here would risk serving stale client data instead of real stats.
+// and receives Web Push notifications. No offline caching: content
+// changes when the owner publishes and the portal shows live project
+// data, so caching pages here would risk serving stale information.
 
 self.addEventListener("install", () => {
   self.skipWaiting();

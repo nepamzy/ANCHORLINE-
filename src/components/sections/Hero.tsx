@@ -2,18 +2,13 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { SiteLineDiagram } from "./SiteLineDiagram";
-import { HeroStats } from "./HeroStats";
 import { HeroLines } from "./HeroLines";
-import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
-import { business, contactNav, trustPillars, heroRotatingLines } from "@/content/site";
+import { business, contactNav, heroRotatingLines } from "@/content/site";
 
 /**
- * Homepage opening: the single video on the whole site, shown as a pure
- * full-screen visual with no text overlaid on it — the sales copy
- * (headline, tagline, description, CTAs, trust pillars) lives in its own
- * section directly below, on the normal page background, not floating on
- * top of the footage.
+ * Homepage opening. The footage stays clear apart from the client's
+ * rotating sentences; the pitch sits on a solid navy base directly
+ * under it, inside the first screen.
  */
 export function Hero({
   heroDescription,
@@ -28,7 +23,7 @@ export function Hero({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [nameLead, nameAccent] = splitCompanyName(business.name);
+  const [paused, setPaused] = useState(false);
 
   function toggleMute() {
     const el = videoRef.current;
@@ -37,9 +32,19 @@ export function Hero({
     setMuted(el.muted);
   }
 
+  function togglePlay() {
+    const el = videoRef.current;
+    if (paused) el?.play();
+    else el?.pause();
+    setPaused(!paused);
+  }
+
+  const control =
+    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-navy-950/60 text-paper backdrop-blur transition-colors hover:bg-navy-950";
+
   return (
-    <>
-      <section className="relative h-[85svh] min-h-[440px] w-full overflow-hidden bg-ink">
+    <section data-has-actions className="flex min-h-[calc(100svh-var(--header-h))] flex-col bg-navy-950 text-paper">
+      <div className="relative min-h-[24rem] flex-1 overflow-hidden">
         {videoSrc && (
           <video
             ref={videoRef}
@@ -53,107 +58,56 @@ export function Hero({
           >
             {videoSrcMobile && <source src={videoSrcMobile} type="video/mp4" media="(max-width: 767px)" />}
             <source src={videoSrc} type="video/mp4" />
-            Your browser does not support embedded video.
           </video>
         )}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/45 to-transparent"
+        />
 
-        {/* Left-side gradient scrim, only behind the rotating text — the rest of the video stays clear. */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-[min(95vw,760px)] bg-linear-to-r from-ink/80 via-ink/35 to-transparent" aria-hidden />
-
-        <div className="absolute bottom-16 left-[6vw] max-w-xl sm:bottom-20">
-          <HeroLines
-            lines={heroRotatingLines}
-            className="block font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.05] font-bold text-paper"
-          />
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[88rem] px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
+          <HeroLines lines={heroRotatingLines} paused={paused} className="t-mega max-w-[15ch] sm:max-w-[17ch]" />
         </div>
 
         {videoSrc && (
-          <>
-            <p className="absolute right-4 bottom-4 max-w-[50vw] text-right font-mono text-[9px] tracking-[0.15em] text-paper/50 sm:right-6 sm:max-w-xs">
-              Real site footage, not an Anchorline client project.
-            </p>
-
+          <div className="absolute top-4 right-4 flex gap-2 sm:top-6 sm:right-8 lg:right-12">
+            <button type="button" onClick={togglePlay} aria-label={paused ? "Play" : "Pause"} className={control}>
+              <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+                <path d={paused ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
+              </svg>
+            </button>
             <button
               type="button"
               onClick={toggleMute}
-              aria-pressed={!muted}
-              aria-label={muted ? "Unmute video" : "Mute video"}
-              className="absolute top-6 right-[6vw] flex items-center gap-2 rounded-full border border-paper/30 bg-ink/50 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-paper/90 backdrop-blur transition hover:border-paper/60 hover:bg-ink/80"
+              aria-label={muted ? "Turn sound on" : "Turn sound off"}
+              className={control}
             >
-              {muted ? (
-                <>
-                  <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-current">
-                    <path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-                    <path d="M2 2l20 20-1.41 1.41L16 18.83A8.99 8.99 0 0 1 14 20.77v-2.06a7 7 0 0 0 1.17-.44l-1.6-1.6A4.47 4.47 0 0 1 12 17.4v-2.83l-2-2H3v-4h1.17L.59 3.41 2 2z" />
-                  </svg>
-                  Unmute
-                </>
-              ) : (
-                <>
-                  <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-current">
-                    <path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-                  </svg>
-                  Mute
-                </>
-              )}
+              <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 10v4h3l5 4V6l-5 4z" fill="currentColor" />
+                <path d={muted ? "m16 9.5 5 5m0-5-5 5" : "M16 9a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"} />
+              </svg>
             </button>
-          </>
+          </div>
         )}
-      </section>
+      </div>
 
-      <section className="bg-navy-950">
-        <div className="mx-auto grid w-full max-w-6xl gap-12 px-[6vw] pt-12 pb-16 sm:pt-16 sm:pb-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-400" />
-              <p className="text-sm font-medium text-paper/70">{business.location}, independent construction oversight</p>
-            </div>
-
-            <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6vw,4.25rem)] leading-[0.98] font-bold tracking-tight text-paper">
-              {nameLead} <span className="text-gold-400">{nameAccent}</span>
-            </h1>
-
-            <p className="mt-4 max-w-xl text-xl font-medium text-paper/90">{business.tagline}</p>
-
-            <p className="mt-4 max-w-xl text-paper/75">{heroDescription}</p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <Button href={contactNav.href} variant="gold">
-                Get a Quote
-              </Button>
-              <a
-                href="/how-it-works"
-                className="text-sm font-semibold text-paper underline decoration-gold-400 decoration-2 underline-offset-4 hover:text-gold-200"
-              >
-                See How It Works
-              </a>
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              {trustPillars.map((p) => (
-                <span
-                  key={p}
-                  className="rounded-full bg-paper/10 px-3 py-1.5 text-xs font-semibold text-paper backdrop-blur-sm"
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center gap-10 border-t border-white/10 pt-10 lg:items-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-            <SiteLineDiagram />
-            <HeroStats />
-          </div>
+      <div className="mx-auto grid w-full max-w-[88rem] gap-6 px-5 pt-6 pb-10 sm:px-8 lg:grid-cols-[1.1fr_1.2fr_auto] lg:items-end lg:gap-12 lg:px-12">
+        <h1 className="t-h3 max-w-[22ch] text-gold-400">{business.tagline}</h1>
+        <div>
+          <p className="max-w-[58ch] text-paper/80">{heroDescription}</p>
+          {videoSrc && (
+            <p className="mt-2 text-xs text-paper/55">The footage is a real site, not an Anchorline client project.</p>
+          )}
         </div>
-      </section>
-    </>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button href={contactNav.href} variant="gold">
+            Get a quote
+          </Button>
+          <a href="#the-record" className="min-h-11 content-center font-semibold underline decoration-gold-400 decoration-2 underline-offset-[6px] hover:text-gold-400">
+            See what we check
+          </a>
+        </div>
+      </div>
+    </section>
   );
-}
-
-/** Splits the company name on its last space so the closing word can carry the gold accent. */
-function splitCompanyName(name: string): [string, string] {
-  const idx = name.lastIndexOf(" ");
-  if (idx === -1) return [name, ""];
-  return [name.slice(0, idx), name.slice(idx + 1)];
 }

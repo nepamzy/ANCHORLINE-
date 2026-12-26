@@ -135,6 +135,10 @@ function publishedCacheTag(key: string): string {
  * deliberately bypass this and stay live, since an admin needs to see
  * their own unsaved/unpublished edits immediately.
  *
+ * The build script clears .next/cache/fetch-cache first: these entries
+ * outlive a build, so without that a deploy could prerender pages from
+ * content that has since been republished.
+ *
  * unstable_cache's `tags` option is fixed per call, not per argument,
  * so this builds one cache entry per section key on demand — Next
  * keys the cache off the string in the second argument (unique per

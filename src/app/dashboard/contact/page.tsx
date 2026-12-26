@@ -35,13 +35,6 @@ export default function ContactEditor() {
           value={value.images.headerImage}
           onChange={(headerImage) => setValue({ ...value, images: { ...value.images, headerImage } })}
         />
-
-        <MediaField
-          label="Body photo"
-          kind="image"
-          value={value.images.bodyImage}
-          onChange={(bodyImage) => setValue({ ...value, images: { ...value.images, bodyImage } })}
-        />
       </div>
 
       <div className="mt-6 max-w-md space-y-4">

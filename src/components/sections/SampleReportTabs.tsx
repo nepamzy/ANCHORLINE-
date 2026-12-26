@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Photo } from "@/components/ui/Photo";
+import { documentationPhotos } from "@/content/report-documentation-photos";
+import { Words } from "@/components/motion/Words";
 import { sampleReportSections, progressAssessmentAreas } from "@/content/site";
 import {
   demoProject,
@@ -26,8 +29,8 @@ export function SampleReportTabs() {
   const section = sampleReportSections[active];
 
   return (
-    <div>
-      <div role="tablist" aria-label="Sample report sections" className="flex flex-wrap gap-2 border-b border-line pb-4">
+    <div className="grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-16">
+      <div role="tablist" aria-label="Sample report sections" className="grid self-start sm:grid-cols-2 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:grid-cols-1">
         {sampleReportSections.map((s, i) => (
           <button
             key={s.title}
@@ -37,10 +40,10 @@ export function SampleReportTabs() {
             aria-selected={active === i}
             aria-controls={`report-panel-${i}`}
             onClick={() => setActive(i)}
-            className={`min-h-11 rounded-control border px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-12 border-l-4 py-2.5 pr-3 pl-4 text-left text-lg font-semibold transition-[border-color,color,padding] duration-300 ${
               active === i
-                ? "border-gold-500 bg-navy-900 text-white"
-                : "border-line bg-paper text-navy-800 hover:bg-navy-50"
+                ? "border-gold-500 pl-6 text-navy-900"
+                : "border-navy-900/15 text-slate hover:border-navy-900/40 hover:text-navy-900"
             }`}
           >
             {s.title}
@@ -52,15 +55,17 @@ export function SampleReportTabs() {
         role="tabpanel"
         id={`report-panel-${active}`}
         aria-labelledby={`report-tab-${active}`}
-        className="mt-8"
+        className="min-w-0"
       >
-        <p className="font-mono text-xs tracking-[0.2em] text-gold-600 uppercase">
-          {demoProject.reportRef} &middot; Visit {demoProject.visitNumber} &middot; {demoProject.visitDate}
+        <p className="text-slate">
+          {demoProject.projectName}, visit {demoProject.visitNumber}, {demoProject.visitDate}
         </p>
-        <h3 className="mt-2 text-2xl font-bold text-navy-900">{section.title}</h3>
-        <p className="mt-1 text-sm text-slate">{section.body}</p>
+        <h2 key={active} className="flow-load t-h2 mt-2 text-navy-900">
+          <Words text={section.title} />
+        </h2>
+        <p className="mt-4 max-w-[60ch] text-lg text-slate">{section.body}</p>
 
-        <div className="mt-6">
+        <div key={`panel-${active}`} className="mt-10 animate-fade-up motion-reduce:animate-none">
           {active === 0 && <SummaryPanel />}
           {active === 1 && <DocumentationPanel />}
           {active === 2 && <ProgressPanel />}
@@ -76,17 +81,17 @@ export function SampleReportTabs() {
 function SummaryPanel() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="rounded-card border border-line bg-paper p-6 shadow-card">
-        <p className="text-lg font-semibold text-navy-900">{demoSummary.headline}</p>
-        <p className="mt-4 text-slate leading-relaxed">{demoSummary.overview}</p>
+      <div>
+        <p className="t-h3 text-navy-900">{demoSummary.headline}</p>
+        <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-ink">{demoSummary.overview}</p>
       </div>
-      <div className="rounded-card border border-line bg-navy-50 p-6">
-        <p className="text-xs font-semibold tracking-wide text-navy-900 uppercase">Visit facts</p>
+      <div className="bg-offwhite p-6">
+        <p className="font-semibold text-navy-900">Visit facts</p>
         <dl className="mt-4 space-y-3">
           {demoSummary.facts.map((f) => (
             <div key={f.label}>
-              <dt className="text-xs text-slate">{f.label}</dt>
-              <dd className="text-sm font-medium text-navy-900">{f.value}</dd>
+              <dt className="text-sm text-slate">{f.label}</dt>
+              <dd className="font-medium text-navy-900">{f.value}</dd>
             </div>
           ))}
         </dl>
@@ -94,8 +99,6 @@ function SummaryPanel() {
     </div>
   );
 }
-
-import { documentationPhotos } from "@/content/report-documentation-photos";
 
 function DocumentationPanel() {
   const [openArea, setOpenArea] = useState<string | null>(null);
@@ -125,29 +128,27 @@ function DocumentationPanel() {
               type="button"
               onClick={() => openGallery(area)}
               disabled={photos.length === 0}
-              className="group overflow-hidden rounded-card border border-line bg-paper text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-card"
+              className="group text-left disabled:cursor-default"
             >
-              <div className="relative">
-                {cover ? (
-                  <img
+              <div className="relative aspect-[4/3] overflow-hidden bg-navy-100">
+                {cover && (
+                  <Photo
                     src={cover.url}
                     alt={cover.alt}
-                    className="h-32 w-full object-cover"
-                    loading="lazy"
+                    sizes="(min-width: 1024px) 20rem, (min-width: 640px) 50vw, 100vw"
+                    className="transition-transform duration-700 ease-[var(--ease-out)] motion-safe:group-hover:scale-105"
                   />
-                ) : (
-                  <div className="h-32 w-full bg-navy-50" />
                 )}
                 {photos.length > 1 && (
-                  <span className="absolute right-2 bottom-2 rounded-full bg-navy-950/70 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+                  <span className="absolute right-2 bottom-2 bg-navy-950/85 px-2.5 py-1 text-xs font-semibold text-white">
                     {photos.length} photos
                   </span>
                 )}
               </div>
-              <div className="p-3">
-                <p className="text-sm font-semibold text-navy-900">{area}</p>
-                <p className="text-xs text-slate">
-                  {demoProject.visitDate} &middot; Level {Math.min(3, i + 1)}
+              <div className="pt-3">
+                <p className="font-semibold text-navy-900">{area}</p>
+                <p className="text-sm text-slate">
+                  {demoProject.visitDate}, level {Math.min(3, i + 1)}
                 </p>
               </div>
             </button>
@@ -167,14 +168,12 @@ function DocumentationPanel() {
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-card bg-paper shadow-lg sm:rounded-card"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={openPhotos[photoIndex].url}
-              alt={openPhotos[photoIndex].alt}
-              className="aspect-[4/3] w-full bg-navy-950 object-cover sm:rounded-t-card"
-            />
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-navy-950 sm:rounded-t-card">
+              <Photo src={openPhotos[photoIndex].url} alt={openPhotos[photoIndex].alt} sizes="(min-width: 672px) 42rem, 100vw" />
+            </div>
             <div className="p-6">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold tracking-wide text-gold-600 uppercase">
+                <p className="text-lg font-semibold text-navy-900">
                   {openArea}
                   {openPhotos.length > 1 &&
                     ` (${photoIndex + 1} / ${openPhotos.length})`}
@@ -195,14 +194,14 @@ function DocumentationPanel() {
                     onClick={() => setPhotoIndex((photoIndex - 1 + openPhotos.length) % openPhotos.length)}
                     className="min-h-11 flex-1 rounded-control border border-line px-4 py-2 text-sm font-semibold text-navy-800 hover:bg-navy-50"
                   >
-                    &larr; Previous
+                    Previous
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhotoIndex((photoIndex + 1) % openPhotos.length)}
                     className="min-h-11 flex-1 rounded-control border border-line px-4 py-2 text-sm font-semibold text-navy-800 hover:bg-navy-50"
                   >
-                    Next &rarr;
+                    Next
                   </button>
                 </div>
               )}
@@ -216,33 +215,33 @@ function DocumentationPanel() {
 
 function ProgressPanel() {
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-paper shadow-card">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="bg-navy-50">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] text-left">
+        <thead className="border-b-2 border-navy-900">
           <tr>
-            <th scope="col" className="p-4 font-semibold text-navy-900">Area</th>
-            <th scope="col" className="p-4 font-semibold text-navy-900">Status</th>
-            <th scope="col" className="p-4 font-semibold text-navy-900">Complete</th>
-            <th scope="col" className="p-4 font-semibold text-navy-900">Note</th>
+            <th scope="col" className="py-4 pr-5 font-semibold text-navy-900">Area</th>
+            <th scope="col" className="py-4 pr-5 font-semibold text-navy-900">Status</th>
+            <th scope="col" className="py-4 pr-5 font-semibold text-navy-900">Complete</th>
+            <th scope="col" className="py-4 pr-5 font-semibold text-navy-900">Note</th>
           </tr>
         </thead>
         <tbody>
           {demoProgress.map((row) => (
             <tr key={row.area} className="border-t border-line align-top">
-              <td className="p-4 font-medium text-ink">{row.area}</td>
-              <td className="p-4"><StatusBadge status={row.status} /></td>
-              <td className="p-4">
+              <td className="py-4 pr-5 font-medium text-ink">{row.area}</td>
+              <td className="py-4 pr-5"><StatusBadge status={row.status} /></td>
+              <td className="py-4 pr-5">
                 <div className="flex items-center gap-2">
-                  <div className="h-2 w-20 overflow-hidden rounded-full bg-navy-50">
+                  <div className="h-1.5 w-24 bg-navy-900/12">
                     <div
-                      className="h-full rounded-full bg-gold-500"
+                      className="h-full bg-gold-500"
                       style={{ width: `${row.percentComplete}%` }}
                     />
                   </div>
-                  <span className="text-xs text-slate">{row.percentComplete}%</span>
+                  <span className="text-sm tabular-nums text-slate">{row.percentComplete}%</span>
                 </div>
               </td>
-              <td className="p-4 text-slate">{row.note}</td>
+              <td className="py-4 pr-5 text-slate">{row.note}</td>
             </tr>
           ))}
         </tbody>
@@ -254,13 +253,13 @@ function ProgressPanel() {
 function CostPanel() {
   return (
     <div>
-      <p className="text-sm text-slate">{demoCostNotes.boqReviewStatus}</p>
+      <p className="max-w-[60ch] text-lg text-ink">{demoCostNotes.boqReviewStatus}</p>
       <ol className="mt-6 space-y-4 border-l-2 border-line pl-6">
         {demoCostNotes.milestones.map((m) => (
           <li key={m.name} className="relative">
             <span className="absolute top-1.5 -left-[calc(1.5rem+5px)] h-2.5 w-2.5 rounded-full bg-gold-500" />
             <p className="font-semibold text-navy-900">{m.name}</p>
-            <p className="text-sm text-slate">{m.date} &middot; {m.amountNote}</p>
+            <p className="text-sm text-slate">{m.date}. {m.amountNote}</p>
             <span
               className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 m.status === "Certified" ? "bg-[#e7f5ec] text-status-ontrack" : "bg-gold-100 text-status-minor"
@@ -271,8 +270,8 @@ function CostPanel() {
           </li>
         ))}
       </ol>
-      <div className="mt-6 rounded-card border-2 border-dashed border-gold-500 bg-gold-100/40 p-4 text-sm text-navy-900">
-        <p className="text-xs font-semibold tracking-wide text-gold-600 uppercase">Flagged this visit</p>
+      <div className="mt-8 bg-gold-100 p-6 text-navy-900">
+        <p className="font-semibold">Flagged this visit</p>
         <p className="mt-1">{demoCostNotes.flaggedVariance}</p>
       </div>
     </div>
@@ -286,13 +285,13 @@ function RecommendationsPanel() {
     Low: "bg-[#e7f5ec] text-status-ontrack",
   };
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-5">
       {demoRecommendations.map((r, i) => (
-        <li key={i} className="flex items-start gap-4 rounded-card border border-line bg-paper p-4 shadow-card">
+        <li key={i} className="flex items-start gap-5 border-t border-navy-900/20 pt-5">
           <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${priorityClasses[r.priority]}`}>
             {r.priority}
           </span>
-          <p className="text-sm text-navy-900">{r.action}</p>
+          <p className="text-lg text-navy-900">{r.action}</p>
         </li>
       ))}
     </ul>
@@ -301,13 +300,13 @@ function RecommendationsPanel() {
 
 function NextVisitPanel() {
   return (
-    <div className="rounded-card border border-line bg-navy-900 p-8 text-white">
-      <p className="text-xs font-semibold tracking-[0.2em] text-gold-500 uppercase">Next scheduled visit</p>
-      <p className="mt-2 text-3xl font-bold">{demoNextVisit.date}</p>
-      <p className="mt-6 text-xs font-semibold tracking-wide text-white/60 uppercase">Focus for this visit</p>
+    <div className="bg-navy-900 p-8 text-paper sm:p-10">
+      <p className="font-semibold text-gold-400">Next scheduled visit</p>
+      <p className="t-h2 mt-2">{demoNextVisit.date}</p>
+      <p className="mt-8 font-semibold text-paper/75">Focus for this visit</p>
       <ul className="mt-3 space-y-2">
         {demoNextVisit.focus.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-sm text-white/90">
+          <li key={f} className="flex items-start gap-3 text-lg">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" />
             {f}
           </li>

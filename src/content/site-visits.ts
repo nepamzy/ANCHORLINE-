@@ -11,6 +11,9 @@
  * timestamp/location tag, GPS Map Camera tag), left in deliberately,
  * per instruction, since they're genuine artifacts of a real site visit
  * rather than something to hide.
+ *
+ * The client does not want his face shown: never add a photo or clip
+ * here in which a person on site is recognisable.
  */
 
 const siteName = "Nile University of Nigeria Senate Building";
@@ -19,11 +22,7 @@ const location = "Abuja, FCT";
 export const siteVisitPhotos = [
   { src: "/assets/site-visits/excavation.jpg", alt: "Excavation and formwork laid out at the site", caption: "Groundworks: excavation and formwork", siteName, location },
   { src: "/assets/site-visits/foundation-wide.jpg", alt: "Foundation reinforcement mat, wide view", caption: "Foundation reinforcement, wide view", siteName, location },
-  { src: "/assets/site-visits/foundation-pour-1.jpg", alt: "Blinding with the structural team", caption: "Blinding, structural team", siteName, location },
   { src: "/assets/site-visits/foundation-pour-2.jpg", alt: "Concrete slab poured to line", caption: "Slab poured to line", siteName, location },
-  { src: "/assets/site-visits/team-formwork.jpg", alt: "On the first floor slab with rebar cages and the site team", caption: "On the first floor slab, with the site team", siteName, location },
-  { src: "/assets/site-visits/portrait-slab-level.jpg", alt: "On site at slab level", caption: "On site, slab level", siteName, location },
-  { src: "/assets/site-visits/team-group.jpg", alt: "Site inspection team on site", caption: "Site inspection team", siteName, location },
   { src: "/assets/site-visits/structural-framing.jpg", alt: "Block walls rising with scaffold up", caption: "Block walls and scaffold", siteName, location },
   { src: "/assets/site-visits/exterior-progress-1.jpg", alt: "Building envelope with safety netting up", caption: "Envelope, netting up", siteName, location },
   { src: "/assets/site-visits/exterior-progress-2.jpg", alt: "Full building elevation with netting and scaffold", caption: "Full elevation, netting and scaffold", siteName, location },
@@ -37,9 +36,3 @@ export const siteVisitVideos = [
   { src: "/assets/site-videos/rebar-mat.mp4", poster: "/assets/site-videos/rebar-mat-poster.jpg", caption: "Reinforcement mat, tying steel at slab level" },
   { src: "/assets/site-videos/slab-finish.mp4", poster: "/assets/site-videos/slab-finish-poster.jpg", caption: "Freshly poured slab, finishing" },
 ] as const;
-
-/** Primary portrait used for the About page's hero watermark treatment. */
-export const watermarkPhoto = {
-  src: "/assets/site-visits/portrait-slab-level.jpg",
-  alt: "Anchorline's Principal Consultant on site",
-};

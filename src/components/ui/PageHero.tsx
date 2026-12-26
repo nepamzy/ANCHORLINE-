@@ -1,67 +1,41 @@
-import { Container } from "./Container";
-import { BenchmarkMark } from "./BenchmarkMark";
+import { Photo } from "./Photo";
+import { Words } from "@/components/motion/Words";
 
 /**
- * Full-bleed interior-page hero: photo fills the band, a dark gradient
- * scrim keeps the headline readable over any image, no floating text
- * card. Replaces PageHeader's "photo behind a small pinned card" pattern
- * on every page that wants a bigger, more editorial opening statement.
- * PageBodyImage remains the right tool for a genuine two-column split
- * further down the page — this is only the opening band.
+ * Interior-page opening: the headline flows in on solid navy while the
+ * page's photo rises open beside it, uncovered and uncropped by text.
  */
 export function PageHero({
-  eyebrow,
   title,
   description,
   bgImage,
   bgPosition = "center",
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
   bgImage?: string;
-  bgPosition?: "center" | "top" | "bottom";
+  bgPosition?: string;
 }) {
   return (
-    <div className="relative overflow-hidden bg-navy-950 py-24 sm:py-32">
-      {bgImage && (
-        <img
-          src={bgImage}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: bgPosition }}
-        />
-      )}
-      <div
-        className="absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/70 to-navy-950/20"
-        aria-hidden
-      />
-      <Container className="relative">
-        {eyebrow && (
-          <div
-            className="flex items-center gap-2 animate-fade-up motion-reduce:animate-none"
-            style={{ animationDelay: "0ms" }}
-          >
-            <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-400" />
-            <p className="text-sm font-medium text-paper/70">{eyebrow}</p>
-          </div>
-        )}
-        <h1
-          className="mt-5 max-w-2xl font-display text-4xl font-medium tracking-tight text-paper sm:text-5xl animate-fade-up motion-reduce:animate-none"
-          style={{ animationDelay: "80ms" }}
-        >
-          {title}
+    <div className="grid bg-navy-900 text-paper lg:min-h-[34rem] lg:grid-cols-[1.35fr_1fr]">
+      <div className="flex flex-col justify-end px-5 pt-14 pb-12 sm:px-8 lg:px-12 lg:py-16 xl:pl-[max(3rem,calc((100vw-88rem)/2+3rem))]">
+        <h1 className={`flow-load ${title.length > 34 ? "t-h2" : "t-h1"} max-w-[15ch]`}>
+          <Words text={title} />
         </h1>
         {description && (
           <p
-            className="mt-4 max-w-xl text-paper/80 animate-fade-up motion-reduce:animate-none"
-            style={{ animationDelay: "160ms" }}
+            className="mt-6 max-w-[52ch] text-lg text-paper/80 animate-fade-up motion-reduce:animate-none"
+            style={{ animationDelay: "350ms" }}
           >
             {description}
           </p>
         )}
-      </Container>
+      </div>
+      {bgImage && (
+        <div className="rise-open relative h-72 overflow-hidden sm:h-96 lg:h-auto">
+          <Photo src={bgImage} alt="" sizes="(min-width: 1024px) 43vw, 100vw" position={bgPosition} eager />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Section } from "@/components/ui/Section";
-import { Card } from "@/components/ui/Card";
 import { ClientContentPlaceholder } from "@/components/ui/ClientContentPlaceholder";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { SampleReportTabs } from "@/components/sections/SampleReportTabs";
-import { Reveal } from "@/components/motion/Reveal";
 import { getSession } from "@/lib/auth";
 import { getSampleReportAsset } from "@/lib/content";
 import { demoProject } from "@/content/sample-report-demo";
@@ -27,24 +25,19 @@ export default async function SampleReportPage() {
       <Breadcrumbs items={[{ label: "Sample Report" }]} />
 
       <PageHero
-        eyebrow="Sample Report"
-        title="What you'll receive after every visit"
-        description={`This is only a similar version of what you'll get, not your actual report. It uses a fictional project (${demoProject.projectName}) to show the structure and level of detail of a real Anchorline site verification report.`}
+        title="What you’ll receive after every visit"
+        description={`This is an example, not a real client’s report. It uses a made-up project (${demoProject.projectName}) to show the structure and level of detail you can expect.`}
         bgImage={images.headerImage}
+        bgPosition="center 30%"
       />
 
       <Section>
         {session && (
-          <Reveal>
-            <ClientContentPlaceholder label="Visible only to you: the real anonymised sample report (PDF/images) is still pending from the client. Public visitors do not see this note, only the illustrative tabs below." />
-          </Reveal>
+          <div className="mb-10">
+            <ClientContentPlaceholder label="Visible only to you: the real anonymised sample report (PDF/images) is still pending from the client. Public visitors do not see this note, only the illustrative report below." />
+          </div>
         )}
-
-        <Reveal delayMs={session ? 80 : 0}>
-          <Card className="mt-6 p-6 sm:p-8">
-            <SampleReportTabs />
-          </Card>
-        </Reveal>
+        <SampleReportTabs />
       </Section>
 
       <CTABanner />

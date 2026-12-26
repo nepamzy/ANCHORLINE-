@@ -25,7 +25,7 @@ export function Section({
 }) {
   const resolved = variant ?? (tint ? "offwhite" : "paper");
   return (
-    <section className={`${variantClasses[resolved]} py-16 sm:py-20`}>
+    <section className={`${variantClasses[resolved]} py-20 sm:py-28 lg:py-32`}>
       <Container className={className}>{children}</Container>
     </section>
   );
