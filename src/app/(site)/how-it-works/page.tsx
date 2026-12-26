@@ -24,7 +24,6 @@ export default async function HowItWorksPage() {
         title="How it works"
         description="From your first message to a report you can act on."
         bgImage={images.headerImage}
-        bgPosition="center 30%"
       />
 
       <Section>
