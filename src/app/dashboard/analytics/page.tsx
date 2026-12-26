@@ -6,6 +6,7 @@ import {
   type TimeseriesPoint,
   type BreakdownRow,
 } from "@/lib/vercel-analytics";
+import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
 
 function isoDaysAgo(days: number): string {
   const d = new Date();
@@ -101,8 +102,11 @@ export default async function AnalyticsPage() {
   if (!hasAnalyticsCredentials()) {
     return (
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Analytics</p>
-        <h1 className="mt-1 text-2xl font-bold text-navy-900">Website Analytics</h1>
+        <div className="flex items-center gap-2">
+          <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+          <p className="text-sm font-medium text-slate">Analytics</p>
+        </div>
+        <h1 className="mt-2 text-2xl font-bold text-navy-900">Website analytics</h1>
         <div className="mt-6 max-w-xl rounded-card border border-line bg-paper p-6">
           <p className="font-semibold text-navy-900">Not connected yet</p>
           <p className="mt-2 text-sm text-slate">
@@ -141,8 +145,11 @@ export default async function AnalyticsPage() {
     console.error("[dashboard/analytics] Vercel analytics request failed:", err);
     return (
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Analytics</p>
-        <h1 className="mt-1 text-2xl font-bold text-navy-900">Website Analytics</h1>
+        <div className="flex items-center gap-2">
+          <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+          <p className="text-sm font-medium text-slate">Analytics</p>
+        </div>
+        <h1 className="mt-2 text-2xl font-bold text-navy-900">Website analytics</h1>
         <div className="mt-6 max-w-xl rounded-card border border-line bg-paper p-6">
           <p className="font-semibold text-navy-900">Couldn&apos;t load analytics right now</p>
           <p className="mt-2 text-sm text-slate">
@@ -160,8 +167,11 @@ export default async function AnalyticsPage() {
 
   return (
     <div>
-      <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Analytics</p>
-      <h1 className="mt-1 text-2xl font-bold text-navy-900">Website Analytics</h1>
+      <div className="flex items-center gap-2">
+        <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+        <p className="text-sm font-medium text-slate">Analytics</p>
+      </div>
+      <h1 className="mt-2 text-2xl font-bold text-navy-900">Website analytics</h1>
       <p className="mt-2 max-w-xl text-slate">
         Real visitor data from the live site. Updates automatically as people browse anchorline.site.
       </p>
