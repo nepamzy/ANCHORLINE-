@@ -23,7 +23,7 @@ function readJSON<T>(file: string): T {
 export type PageImages = { headerImage: string; bodyImage: string };
 
 export type PositioningItem = { title: string; body: string };
-export type HomeImages = { heroVideo: string };
+export type HomeImages = { heroVideo: string; heroVideoMobile?: string; heroVideoPoster?: string };
 export type HomeContent = { heroDescription: string; positioning: PositioningItem[]; images: HomeImages };
 export async function getHomeContent(): Promise<HomeContent> {
   await ensureSeeded();
