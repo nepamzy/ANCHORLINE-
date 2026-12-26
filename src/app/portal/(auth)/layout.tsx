@@ -19,6 +19,8 @@ const VALUE_PROPS = [
   },
 ];
 
+export const dynamic = "force-dynamic";
+
 /**
  * Split-screen auth shell: a branded navy panel (real site-visit
  * photography + the official mark, hidden below lg) carries the

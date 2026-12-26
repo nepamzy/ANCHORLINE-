@@ -1,6 +1,5 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { BackButton } from "@/components/layout/BackButton";
 import { FloatingActions } from "@/components/layout/FloatingActions";
 import { getServicesContent } from "@/lib/content";
 
@@ -10,8 +9,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header tiers={tiers} />
-      <BackButton />
-      <main className="flex-1 pb-20">{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
       <FloatingActions />
     </>

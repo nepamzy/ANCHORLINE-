@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { siteUrl } from "@/lib/site-url";
+import { BackLink } from "@/components/layout/BackLink";
+import { Container } from "./Container";
 
 type Crumb = { label: string; href?: string };
 
@@ -28,9 +30,10 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="border-b border-line bg-paper">
-        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 lg:px-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate">
+      <Container className="flex items-center gap-5 text-sm">
+        <BackLink />
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-1.5 text-slate">
             {trail.map((item, i) => (
               <li key={item.label} className="flex items-center gap-1.5">
                 {i > 0 && <span aria-hidden>/</span>}
@@ -46,8 +49,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               </li>
             ))}
           </ol>
-        </div>
-      </nav>
+        </nav>
+      </Container>
     </>
   );
 }

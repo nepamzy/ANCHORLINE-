@@ -5,6 +5,8 @@ import { getSession } from "@/lib/auth";
 import { LogoutButton } from "./LogoutButton";
 import { DashboardNav } from "./DashboardNav";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) redirect("/login");

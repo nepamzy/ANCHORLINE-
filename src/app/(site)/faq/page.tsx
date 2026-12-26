@@ -3,7 +3,6 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Section } from "@/components/ui/Section";
 import { CTABanner } from "@/components/sections/CTABanner";
-import { Reveal } from "@/components/motion/Reveal";
 import { getFAQContent } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -34,25 +33,24 @@ export default async function FAQPage() {
 
       <Breadcrumbs items={[{ label: "FAQ" }]} />
 
-      <PageHero eyebrow="FAQ" title="Frequently asked questions" bgImage={images.headerImage} />
+      <PageHero title="Frequently asked questions" bgImage={images.headerImage} />
 
       <Section>
-        <div className="mx-auto max-w-3xl divide-y divide-line">
-          {faqItems.map((item, i) => (
-            <Reveal key={item.question} delayMs={i * 40}>
-              <details className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold text-navy-900 marker:content-none">
-                  {item.question}
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 text-gold-600 transition-transform duration-300 group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-slate">{item.answer}</p>
-              </details>
-            </Reveal>
+        <div className="border-b border-navy-900/20">
+          {faqItems.map((item) => (
+            <details key={item.question} className="faq group border-t border-navy-900/20">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 marker:content-none lg:py-9">
+                <span className="t-h3 link-wide max-w-[34ch] text-navy-900">{item.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="relative h-11 w-11 shrink-0 rounded-full bg-navy-900/8 transition-[background-color,rotate] duration-500 group-open:rotate-45 group-open:bg-gold-500 group-hover:bg-gold-500"
+                >
+                  <span className="absolute top-1/2 left-1/2 h-0.5 w-4 -translate-1/2 bg-navy-900" />
+                  <span className="absolute top-1/2 left-1/2 h-4 w-0.5 -translate-1/2 bg-navy-900" />
+                </span>
+              </summary>
+              <p className="max-w-[62ch] pb-9 text-lg leading-relaxed text-ink">{item.answer}</p>
+            </details>
           ))}
         </div>
       </Section>

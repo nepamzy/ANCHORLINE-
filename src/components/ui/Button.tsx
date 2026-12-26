@@ -14,7 +14,7 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-sm font-semibold transition-colors min-h-11";
+  "inline-flex items-center justify-center gap-2 rounded-control px-6 py-3 font-semibold transition-[background-color,color,filter,scale] duration-200 min-h-12 active:scale-[0.97]";
 
 export function Button({
   href,

@@ -34,12 +34,6 @@ export const navigation = [
 
 export const contactNav = { label: "Contact / Get a Quote", href: "/contact" };
 
-export const trustPillars = [
-  "Independent",
-  "Transparent",
-  "Technically Qualified",
-] as const;
-
 // Short rotating lines for the homepage hero video, supplied directly by
 // the client. Each cycles in for 3s (see HeroLines) with a different
 // entrance animation.
@@ -51,16 +45,6 @@ export const heroRotatingLines = [
   "Technically trained. Fully independent. On your side.",
   "Every stage confirmed, before you release payment.",
   "Distance shouldn't mean losing control of your build.",
-] as const;
-
-// Headline facts already established elsewhere in the brief (About's
-// "over half a decade" credential, the three WATCH/VERIFY/MANAGE tiers,
-// the "reporting to you and only you" independence framing) — restated
-// as a compact stats row, not new claims.
-export const heroStats = [
-  { value: "5+", label: "Years hands-on construction project management experience" },
-  { value: "3", label: "Tiers of oversight, Watch, Verify, Manage" },
-  { value: "1", label: "Party you report to: you, and only you" },
 ] as const;
 
 export const sampleReportSections = [

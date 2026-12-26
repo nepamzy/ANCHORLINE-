@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Flow } from "@/components/motion/Flow";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { Hero } from "@/components/sections/Hero";
-import { TrustStrip } from "@/components/sections/TrustStrip";
+import { ToldScene } from "@/components/sections/ToldScene";
+import { BuildRecord } from "@/components/sections/BuildRecord";
+import { TierStoreys } from "@/components/sections/TierStoreys";
+import { ReportPreview } from "@/components/sections/ReportPreview";
 import { WhyAnchorlineList } from "@/components/sections/WhyAnchorlineList";
-import { HowItWorksScroller } from "@/components/sections/HowItWorksScroller";
-import { TierCard } from "@/components/sections/TierCard";
+import { StepLine } from "@/components/sections/StepLine";
 import { business } from "@/content/site";
 import { getHomeContent, getHowItWorksContent, getServicesContent, getContactInfo } from "@/lib/content";
 import { siteUrl } from "@/lib/site-url";
@@ -24,6 +27,8 @@ export default async function Home() {
   const { tiers } = await getServicesContent();
   const { steps } = await getHowItWorksContent();
   const { contactEmail } = await getContactInfo();
+
+  if (homeImages.heroVideoPoster) preload(homeImages.heroVideoPoster, { as: "image", fetchPriority: "high" });
 
   // Structured data uses only facts stated in the client brief — no
   // address, ratings, or hours are included because the brief doesn't
@@ -53,47 +58,37 @@ export default async function Home() {
         poster={homeImages.heroVideoPoster}
       />
 
-      <TrustStrip />
+      <ToldScene />
+      <BuildRecord />
 
-      {/* Service tier snapshot */}
-      <Section variant="paper">
-        <SectionHeading
-          eyebrow="Service tiers"
-          title="A tier for however involved you want us to be"
-          description="Watch, Verify, and Manage: fees are tailored to project scope, location, and visit frequency. Tap a tier for the full details."
-        />
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {tiers.map((t) => (
-            <Link key={t.name} href={`/services/${t.name.toLowerCase()}`} className="block h-full">
-              <TierCard tier={t} />
-            </Link>
-          ))}
+      <Section>
+        <div className="mb-16 grid gap-6 lg:mb-20 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <Flow text="Choose how closely we watch" className="t-h1 max-w-[12ch] text-navy-900" />
+          <p className="max-w-[44ch] text-lg text-slate">
+            Three tiers, each built on the one below. Fees are tailored to project scope, location, and visit frequency.
+          </p>
         </div>
+        <TierStoreys tiers={tiers} />
       </Section>
 
-      {/* Why Anchorline — vertical editorial list, not a carousel */}
-      <Section variant="navy">
-        <SectionHeading eyebrow="Why Anchorline" title="What makes us different" invert />
-        <div className="mt-8">
-          <WhyAnchorlineList items={positioning} />
-        </div>
-      </Section>
+      <ReportPreview />
 
-      {/* How it works teaser — text-only, scroll-lit steps, no photo */}
       <Section variant="offwhite">
-        <SectionHeading
-          eyebrow="Process"
-          title="How it works"
-          description="From first enquiry to ongoing reporting, in five clear steps."
-        />
-        <div className="mx-auto mt-10 max-w-2xl">
-          <HowItWorksScroller steps={steps} limit={4} />
-        </div>
-        <div className="mt-8 text-center">
-          <Link href="/how-it-works" className="text-sm font-semibold text-navy-800 hover:text-navy-900">
-            See the full process →
+        <Flow text="Why us, and not a friend with a phone" className="t-h1 mb-14 max-w-[17ch] text-navy-900 lg:mb-20" />
+        <WhyAnchorlineList items={positioning} />
+      </Section>
+
+      <Section>
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6 lg:mb-20">
+          <Flow text="It starts with a message" className="t-h1 max-w-[13ch] text-navy-900" />
+          <Link
+            href="/how-it-works"
+            className="font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-[6px]"
+          >
+            How each step works
           </Link>
         </div>
+        <StepLine steps={steps} />
       </Section>
 
       <CTABanner />

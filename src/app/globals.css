@@ -82,8 +82,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-display);
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-archivo);
 
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
@@ -105,64 +105,180 @@ body {
   outline-offset: 2px;
 }
 
-/*
-  Hero entrance keyframes — purposeful, one-shot on page load, not a
-  looping/decorative effect. Paired with Tailwind's motion-reduce:
-  variant on each element so prefers-reduced-motion users get the
-  final state immediately with no animation at all.
-*/
+/* Type: one variable family (Archivo). Its width axis does the work a
+   second typeface normally would: headings run wide, echoing the
+   extended lettering in the logo, and body copy runs at normal width. */
+.font-display {
+  font-stretch: 114%;
+}
+.t-giant,
+.t-mega,
+.t-h1,
+.t-h2,
+.t-h3 {
+  font-stretch: 116%;
+  text-wrap: balance;
+}
+.t-giant {
+  font-size: clamp(2.2rem, 9.6vw, 11rem);
+  font-weight: 690;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+.t-mega {
+  font-size: clamp(2.05rem, 7.4vw, 7.75rem);
+  font-weight: 680;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.t-h1 {
+  font-size: clamp(2.15rem, 5.6vw, 5.5rem);
+  font-weight: 660;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.t-h2 {
+  font-size: clamp(1.9rem, 4.4vw, 4rem);
+  font-weight: 640;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.t-h3 {
+  font-size: clamp(1.3rem, 2vw, 1.85rem);
+  font-weight: 620;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+}
+
+:root {
+  --header-h: 4.5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
     transform: translateY(14px);
   }
+}
+.animate-fade-up {
+  animation: fade-up 0.7s var(--ease-out) both;
+}
+
+/* Word flow. Each word sits in its own clipped slot and travels through
+   it: up from below on the way in, out through the top on the way out.
+   The padding/negative-margin pair stops descenders being clipped. */
+.flow-w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.1em 0.06em 0.18em;
+  margin: -0.1em -0.06em -0.18em;
+}
+.flow-i {
+  display: inline-block;
+}
+
+@keyframes word-in {
+  from {
+    transform: translateY(165%) rotate(5deg);
+  }
+}
+@keyframes word-out {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(-165%) rotate(-3deg);
+  }
+}
+@keyframes rise-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
   }
 }
 
-.animate-fade-up {
-  animation: fade-up 0.7s ease-out both;
+/* Everything that hides content before it animates lives in here, so
+   without JavaScript or with reduced motion the page is simply static. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .flow-load .flow-i {
+    animation: word-in 0.95s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 55ms);
+  }
+  .flow-leave .flow-i {
+    animation: word-out 0.5s var(--ease-in) both;
+    animation-delay: calc(var(--i) * 26ms);
+  }
+
+  [data-flow] .flow-i {
+    transition: transform 0.95s var(--ease-out);
+    transition-delay: calc(var(--i) * 42ms);
+  }
+  [data-flow="below"] .flow-i {
+    transform: translateY(165%) rotate(5deg);
+  }
+  [data-flow="above"] .flow-i {
+    transform: translateY(-165%) rotate(-3deg);
+    transition: transform 0.5s var(--ease-in);
+    transition-delay: calc(var(--i) * 18ms);
+  }
+
+  .rise-open {
+    animation: rise-open 1.15s var(--ease-out) 0.1s both;
+  }
+  .rise-open > * {
+    animation: settle 1.7s var(--ease-out) 0.1s both;
+  }
+
+  [data-seen] .seen-rise {
+    transition: clip-path 1s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 130ms);
+  }
+  [data-seen="false"] .seen-rise {
+    clip-path: inset(100% 0 0 0);
+  }
+  [data-seen] .seen-bar {
+    transition: transform 1.3s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms + 250ms);
+  }
+  [data-seen="false"] .seen-bar {
+    transform: scaleX(0);
+  }
 }
 
-/*
-  Hero rotating-line entrances — each cycle picks a different direction
-  (left/right/up/down) or a plain fade so the sentences don't all arrive
-  the same way. Transform-only, kept separate from the opacity
-  fade handled by the component's own transition so the two never fight.
-*/
-@keyframes hero-slide-left {
-  from { transform: translateX(-32px); }
-  to { transform: translateX(0); }
+/* Scroll scenes: a tall section whose inner stage stays pinned while
+   scroll position drives the content (see motion/useScrollProgress).
+   With reduced motion they collapse to ordinary stacked sections. */
+.scene-stage {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  overflow: clip;
 }
-@keyframes hero-slide-right {
-  from { transform: translateX(32px); }
-  to { transform: translateX(0); }
-}
-@keyframes hero-slide-up {
-  from { transform: translateY(32px); }
-  to { transform: translateY(0); }
-}
-@keyframes hero-slide-down {
-  from { transform: translateY(-32px); }
-  to { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .scene {
+    height: auto !important;
+  }
+  .scene-stage {
+    position: static;
+    height: auto;
+  }
 }
 
-.animate-hero-slide-left {
-  animation: hero-slide-left 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+.link-wide {
+  transition: font-stretch 0.45s var(--ease-out);
 }
-.animate-hero-slide-right {
-  animation: hero-slide-right 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-hero-slide-up {
-  animation: hero-slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-hero-slide-down {
-  animation: hero-slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link-wide:hover,
+  .group:hover .link-wide {
+    font-stretch: 125%;
+  }
 }
 
-/* Hides the scrollbar on horizontally-swipeable strips (PositioningCarousel)
+/* Hides the scrollbar on horizontally-swipeable strips 
    without disabling scroll/swipe — the snap points are the visible affordance. */
 .scrollbar-hide {
   scrollbar-width: none;
@@ -170,4 +286,24 @@ body {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Animated open/close for native <details>, where the browser supports it. */
+.faq {
+  interpolate-size: allow-keywords;
+}
+.faq::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition: height 0.5s var(--ease-out), opacity 0.4s, content-visibility 0.5s allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition: none;
+  }
 }

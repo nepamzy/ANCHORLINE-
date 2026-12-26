@@ -39,7 +39,7 @@ export function ContactForm() {
   }
 
   const inputClasses =
-    "mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-ink placeholder:text-slate/60 focus-visible:border-navy-800";
+    "mt-2 min-h-14 w-full rounded-none border-0 border-b-2 border-navy-900/40 bg-white px-4 py-3 text-lg text-ink placeholder:text-slate transition-colors focus-visible:border-gold-500";
 
   if (status === "success") {
     return (
@@ -47,14 +47,14 @@ export function ContactForm() {
         <p className="font-semibold text-navy-900">Thanks. Your enquiry has been sent.</p>
         <p className="mt-2 text-sm text-slate">
           We&apos;ll get back to you shortly. For anything urgent, WhatsApp is
-          the fastest way to reach us (see the panel to the right).
+          the fastest way to reach us.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="relative space-y-8" noValidate>
       {/* Honeypot — hidden from sighted users and screen readers, real users never fill this in */}
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label htmlFor="company">Company</label>
@@ -68,21 +68,21 @@ export function ContactForm() {
       )}
 
       <div>
-        <label htmlFor="name" className="text-sm font-medium text-navy-900">
+        <label htmlFor="name" className="text-lg font-semibold text-navy-900">
           Name
         </label>
         <input id="name" name="name" type="text" required className={inputClasses} />
       </div>
 
       <div>
-        <label htmlFor="contact" className="text-sm font-medium text-navy-900">
+        <label htmlFor="contact" className="text-lg font-semibold text-navy-900">
           Email or phone
         </label>
         <input id="contact" name="contact" type="text" required className={inputClasses} />
       </div>
 
       <div>
-        <label htmlFor="location" className="text-sm font-medium text-navy-900">
+        <label htmlFor="location" className="text-lg font-semibold text-navy-900">
           Project location
         </label>
         <input
@@ -96,7 +96,7 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="stage" className="text-sm font-medium text-navy-900">
+        <label htmlFor="stage" className="text-lg font-semibold text-navy-900">
           Project stage
         </label>
         <select id="stage" name="stage" required className={inputClasses} defaultValue="">
@@ -114,7 +114,7 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="tier" className="text-sm font-medium text-navy-900">
+        <label htmlFor="tier" className="text-lg font-semibold text-navy-900">
           Tier of interest
         </label>
         <select id="tier" name="tier" className={inputClasses} defaultValue="Not sure yet">
@@ -128,7 +128,7 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="text-sm font-medium text-navy-900">
+        <label htmlFor="message" className="text-lg font-semibold text-navy-900">
           Message
         </label>
         <textarea
@@ -144,9 +144,9 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold min-h-11 bg-navy-900 text-white hover:bg-navy-800 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-control px-8 py-4 text-lg font-semibold min-h-14 bg-navy-900 text-white hover:bg-navy-800 disabled:opacity-60"
       >
-        {status === "submitting" ? "Sending…" : "Send Enquiry"}
+        {status === "submitting" ? "Sending…" : "Send enquiry"}
       </button>
     </form>
   );

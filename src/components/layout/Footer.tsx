@@ -4,96 +4,64 @@ import { Container } from "@/components/ui/Container";
 import { business, contactNav } from "@/content/site";
 import { getContactInfo, whatsappHrefFor } from "@/lib/content";
 
-const exploreLinks = [
+const links = [
   { label: "About", href: "/about" },
   { label: "Why Anchorline", href: "/why-anchorline" },
   { label: "Services", href: "/services" },
-  { label: "How It Works", href: "/how-it-works" },
-];
-
-const resourceLinks = [
-  { label: "Sample Report", href: "/sample-report" },
-  { label: "Coverage Area", href: "/coverage-area" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Sample report", href: "/sample-report" },
+  { label: "Coverage area", href: "/coverage-area" },
   { label: "FAQ", href: "/faq" },
+  { label: "Get a quote", href: contactNav.href },
 ];
 
 export async function Footer() {
   const { whatsappNumber, contactEmail } = await getContactInfo();
+  const linkClass = "link-wide inline-block py-1 hover:text-gold-400";
 
   return (
-    <footer className="border-t border-line bg-navy-950 text-white">
-      <Container className="py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer data-has-actions className="bg-navy-950 pt-20 pb-16 text-paper">
+      <Container>
+        <div className="grid gap-14 lg:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <Image src="/assets/logo/anchorline-mark.png" alt="" width={443} height={457} className="h-8 w-auto" />
-              <span className="font-display text-lg font-medium text-white">{business.name}</span>
-            </div>
-            <p className="mt-3 max-w-[34ch] text-sm text-white/65">{business.tagline}</p>
-            <p className="mt-3 text-xs text-white/45">
-              {business.location} &middot; Principal: {business.principal}
-            </p>
+            <span className="inline-block rounded-control bg-paper p-3">
+              <Image src="/assets/logo/anchorline-mark.png" alt="" width={443} height={457} className="h-14 w-auto" />
+            </span>
+            <p className="t-h3 mt-6 max-w-[18ch]">{business.tagline}</p>
           </div>
 
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-white/80 uppercase">Explore</p>
-            <ul className="mt-4 space-y-2.5">
-              {exploreLinks.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-sm text-white/70 hover:text-gold-400">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-white/80 uppercase">Resources</p>
-            <ul className="mt-4 space-y-2.5">
-              {resourceLinks.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-sm text-white/70 hover:text-gold-400">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-white/80 uppercase">Get in touch</p>
-            <ul className="mt-4 space-y-2.5">
-              <li>
-                <a
-                  href={whatsappHrefFor(whatsappNumber)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-white/70 hover:text-gold-400"
-                >
-                  WhatsApp: {whatsappNumber}
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${contactEmail}`} className="text-sm text-white/70 hover:text-gold-400">
-                  {contactEmail}
-                </a>
-              </li>
-              <li>
-                <Link href={contactNav.href} className="text-sm text-white/70 hover:text-gold-400">
-                  {contactNav.label}
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 self-start text-paper/85">
+            {links.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
                 </Link>
               </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
+
+          <address className="space-y-1 text-paper/85 not-italic">
+            <p>
+              <a href={whatsappHrefFor(whatsappNumber)} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                WhatsApp {whatsappNumber}
+              </a>
+            </p>
+            <p>
+              <a href={`mailto:${contactEmail}`} className={linkClass}>
+                {contactEmail}
+              </a>
+            </p>
+            <p className="pt-3 text-paper/65">
+              {business.location}
+              <br />
+              Principal consultant: {business.principal}
+            </p>
+          </address>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-white/50">
-            © {new Date().getFullYear()} {business.name}. All rights reserved.
-          </p>
-          <p className="text-xs text-white/50">Site Verification &middot; Quantity Surveying &middot; Project Management, Nigeria-wide</p>
-        </div>
+        <p className="mt-16 text-sm text-paper/60">
+          © {new Date().getFullYear()} {business.name}. All rights reserved.
+        </p>
       </Container>
     </footer>
   );
