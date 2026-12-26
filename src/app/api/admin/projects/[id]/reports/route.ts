@@ -13,7 +13,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { id: projectId } = await params;
 
-  let body: { visitDate?: unknown; summary?: unknown; status?: unknown };
+  let body: {
+    visitDate?: unknown;
+    summary?: unknown;
+    status?: unknown;
+    reference?: unknown;
+    uploader?: unknown;
+    reviewStatus?: unknown;
+    photoUrl?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -23,6 +31,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const visitDate = typeof body.visitDate === "string" ? body.visitDate : "";
   const summary = typeof body.summary === "string" ? body.summary.trim() : "";
   const status = typeof body.status === "string" ? body.status : "";
+  const reference = typeof body.reference === "string" ? body.reference : "";
+  const uploader = typeof body.uploader === "string" ? body.uploader : "";
+  const reviewStatus = typeof body.reviewStatus === "string" ? body.reviewStatus : "";
+  const photoUrl = typeof body.photoUrl === "string" ? body.photoUrl : "";
 
   if (!visitDate) {
     return NextResponse.json({ ok: false, error: "Visit date is required." }, { status: 400 });
@@ -39,6 +51,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     visitDate,
     summary,
     status: status as (typeof VALID_STATUSES)[number],
+    reference: reference || null,
+    uploader: uploader || null,
+    reviewStatus: reviewStatus || null,
+    photoUrl: photoUrl || null,
   });
 
   const project = await getProjectById(projectId);

@@ -1,20 +1,39 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 const STATUSES = ["On Track", "Minor Delay", "Attention Required"] as const;
+const REVIEW_STATUSES = ["Pending review", "Reviewed", "Verified"] as const;
 
 export function AddReportForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  async function handlePhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("kind", "portal_document");
+    try {
+      const res = await fetch("/api/dashboard/upload", { method: "POST", body: formData });
+      const result = await res.json();
+      if (res.ok && result.ok) setPhotoUrl(result.url);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
     setError("");
-    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const data = { ...Object.fromEntries(new FormData(e.currentTarget).entries()), photoUrl };
 
     try {
       const res = await fetch(`/api/admin/projects/${projectId}/reports`, {
@@ -29,6 +48,7 @@ export function AddReportForm({ projectId }: { projectId: string }) {
         return;
       }
       (e.target as HTMLFormElement).reset();
+      setPhotoUrl("");
       setStatus("idle");
       router.refresh();
     } catch {
@@ -71,6 +91,46 @@ export function AddReportForm({ projectId }: { projectId: string }) {
           Summary
         </label>
         <textarea id="summary" name="summary" required minLength={5} className={`${fieldClasses} min-h-20`} />
+      </div>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div>
+          <label htmlFor="reference" className="text-xs font-medium text-navy-900">
+            Reference (optional)
+          </label>
+          <input id="reference" name="reference" placeholder="ANK-EV-126" className={fieldClasses} />
+        </div>
+        <div>
+          <label htmlFor="uploader" className="text-xs font-medium text-navy-900">
+            Uploader (optional)
+          </label>
+          <input id="uploader" name="uploader" placeholder="Site Inspector" className={fieldClasses} />
+        </div>
+        <div>
+          <label htmlFor="reviewStatus" className="text-xs font-medium text-navy-900">
+            Review status
+          </label>
+          <select id="reviewStatus" name="reviewStatus" defaultValue="Pending review" className={fieldClasses}>
+            {REVIEW_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="mt-3">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-control border border-navy-900 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-navy-50">
+          {uploadingPhoto ? "Uploading…" : photoUrl ? "Photo attached — replace" : "Attach a photo (optional)"}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handlePhoto}
+            className="hidden"
+            disabled={uploadingPhoto}
+          />
+        </label>
       </div>
 
       <button
