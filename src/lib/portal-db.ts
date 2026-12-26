@@ -55,6 +55,10 @@ export type SiteVisitReport = {
   summary: string;
   status: "On Track" | "Minor Delay" | "Attention Required";
   created_at: string;
+  reference: string | null;
+  uploader: string | null;
+  review_status: string | null;
+  photo_url: string | null;
 };
 
 export type ReportWithProject = SiteVisitReport & { project_name: string };
@@ -65,6 +69,7 @@ export type ProjectDocument = {
   title: string;
   file_url: string;
   uploaded_at: string;
+  doc_status: string | null;
 };
 
 export type DocumentWithProject = ProjectDocument & { project_name: string };
@@ -91,6 +96,83 @@ export type Invoice = {
 };
 
 export type InvoiceWithProject = Invoice & { project_name: string };
+
+// --- Insight dashboard: real, admin-entered metrics behind every number
+// on the client's 8-section project dashboard (Overview, Portfolio,
+// Financials, Programme, Site evidence, Governance & risk, Documents &
+// reports, Decisions & approvals). Percentages and deltas shown in the
+// portal are always computed from these raw figures at render time,
+// never re-typed — see src/app/portal/(dashboard)/projects/[id]/Insight.tsx.
+
+export type ProjectMetrics = {
+  project_id: string;
+  location: string | null;
+  reporting_period: string | null;
+  physical_completion_pct: number;
+  baseline_progress_pct: number;
+  schedule_adherence_pct: number;
+  approved_budget: number;
+  actual_expenditure: number;
+  committed_costs: number;
+  forecast_final_cost: number;
+  approved_variations: number;
+  certified_work_value: number;
+  outstanding_certified_payments: number;
+  currency: "NGN" | "USD";
+  updated_at: string;
+};
+
+export type WorkPackage = {
+  id: string;
+  project_id: string;
+  name: string;
+  percent_complete: number;
+  order_index: number;
+  created_at: string;
+};
+
+export type ExpenditurePoint = {
+  id: string;
+  project_id: string;
+  period_label: string;
+  planned_cumulative: number;
+  actual_cumulative: number;
+  order_index: number;
+  created_at: string;
+};
+
+export type Milestone = {
+  id: string;
+  project_id: string;
+  name: string;
+  baseline_date: string;
+  forecast_actual_date: string;
+  status: "Achieved" | "At Risk" | "Delayed" | "Baseline";
+  order_index: number;
+  created_at: string;
+};
+
+export type RiskItem = {
+  id: string;
+  project_id: string;
+  title: string;
+  domain: string;
+  owner: string;
+  severity: "High" | "Medium" | "Low";
+  status: string;
+  created_at: string;
+};
+
+export type Decision = {
+  id: string;
+  project_id: string;
+  reference: string;
+  description: string;
+  due_date: string;
+  owner: string;
+  status: "Pending" | "Completed";
+  created_at: string;
+};
 
 export type PushSubscription = {
   id: string;
@@ -189,6 +271,82 @@ export async function ensurePortalSchema(): Promise<void> {
     auth TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`);
+
+  await addColumnIfMissing("site_visit_reports", "reference", "TEXT");
+  await addColumnIfMissing("site_visit_reports", "uploader", "TEXT");
+  await addColumnIfMissing("site_visit_reports", "review_status", "TEXT");
+  await addColumnIfMissing("site_visit_reports", "photo_url", "TEXT");
+  await addColumnIfMissing("project_documents", "doc_status", "TEXT");
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS project_metrics (
+    project_id TEXT PRIMARY KEY,
+    location TEXT,
+    reporting_period TEXT,
+    physical_completion_pct REAL NOT NULL DEFAULT 0,
+    baseline_progress_pct REAL NOT NULL DEFAULT 0,
+    schedule_adherence_pct REAL NOT NULL DEFAULT 0,
+    approved_budget REAL NOT NULL DEFAULT 0,
+    actual_expenditure REAL NOT NULL DEFAULT 0,
+    committed_costs REAL NOT NULL DEFAULT 0,
+    forecast_final_cost REAL NOT NULL DEFAULT 0,
+    approved_variations REAL NOT NULL DEFAULT 0,
+    certified_work_value REAL NOT NULL DEFAULT 0,
+    outstanding_certified_payments REAL NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'NGN',
+    updated_at TEXT NOT NULL
+  )`);
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS work_packages (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    percent_complete REAL NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`);
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS expenditure_points (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    period_label TEXT NOT NULL,
+    planned_cumulative REAL NOT NULL DEFAULT 0,
+    actual_cumulative REAL NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`);
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS milestones (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    baseline_date TEXT NOT NULL,
+    forecast_actual_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Baseline',
+    order_index INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`);
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS risk_items (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'Medium',
+    status TEXT NOT NULL DEFAULT 'Under review',
+    created_at TEXT NOT NULL
+  )`);
+
+  await d1Query(`CREATE TABLE IF NOT EXISTS decisions (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    reference TEXT NOT NULL,
+    description TEXT NOT NULL,
+    due_date TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Pending',
+    created_at TEXT NOT NULL
+  )`);
 }
 
 async function addColumnIfMissing(table: string, column: string, type: string): Promise<void> {
@@ -211,6 +369,12 @@ type LocalStore = {
   messages: Message[];
   invoices: Invoice[];
   pushSubscriptions: PushSubscription[];
+  projectMetrics: ProjectMetrics[];
+  workPackages: WorkPackage[];
+  expenditurePoints: ExpenditurePoint[];
+  milestones: Milestone[];
+  riskItems: RiskItem[];
+  decisions: Decision[];
 };
 
 const LOCAL_FILE = path.join(process.cwd(), "data", "portal.json");
@@ -228,6 +392,12 @@ function readLocal(): LocalStore {
       messages: parsed.messages ?? [],
       invoices: parsed.invoices ?? [],
       pushSubscriptions: parsed.pushSubscriptions ?? [],
+      projectMetrics: parsed.projectMetrics ?? [],
+      workPackages: parsed.workPackages ?? [],
+      expenditurePoints: parsed.expenditurePoints ?? [],
+      milestones: parsed.milestones ?? [],
+      riskItems: parsed.riskItems ?? [],
+      decisions: parsed.decisions ?? [],
     };
   } catch {
     return {
@@ -239,6 +409,12 @@ function readLocal(): LocalStore {
       messages: [],
       invoices: [],
       pushSubscriptions: [],
+      projectMetrics: [],
+      workPackages: [],
+      expenditurePoints: [],
+      milestones: [],
+      riskItems: [],
+      decisions: [],
     };
   }
 }
@@ -542,6 +718,10 @@ export async function createSiteVisitReport(input: {
   visitDate: string;
   summary: string;
   status: SiteVisitReport["status"];
+  reference?: string | null;
+  uploader?: string | null;
+  reviewStatus?: string | null;
+  photoUrl?: string | null;
 }): Promise<SiteVisitReport> {
   const report: SiteVisitReport = {
     id: newId(),
@@ -550,6 +730,10 @@ export async function createSiteVisitReport(input: {
     summary: input.summary.trim(),
     status: input.status,
     created_at: new Date().toISOString(),
+    reference: input.reference?.trim() || null,
+    uploader: input.uploader?.trim() || null,
+    review_status: input.reviewStatus?.trim() || "Pending review",
+    photo_url: input.photoUrl || null,
   };
 
   if (!hasD1Credentials()) {
@@ -560,8 +744,20 @@ export async function createSiteVisitReport(input: {
   }
 
   await d1Query(
-    `INSERT INTO site_visit_reports (id, project_id, visit_date, summary, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    [report.id, report.project_id, report.visit_date, report.summary, report.status, report.created_at]
+    `INSERT INTO site_visit_reports (id, project_id, visit_date, summary, status, created_at, reference, uploader, review_status, photo_url)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      report.id,
+      report.project_id,
+      report.visit_date,
+      report.summary,
+      report.status,
+      report.created_at,
+      report.reference,
+      report.uploader,
+      report.review_status,
+      report.photo_url,
+    ]
   );
   return report;
 }
@@ -601,6 +797,7 @@ export async function createDocument(input: {
   projectId: string;
   title: string;
   fileUrl: string;
+  docStatus?: string | null;
 }): Promise<ProjectDocument> {
   const document: ProjectDocument = {
     id: newId(),
@@ -608,6 +805,7 @@ export async function createDocument(input: {
     title: input.title.trim(),
     file_url: input.fileUrl,
     uploaded_at: new Date().toISOString(),
+    doc_status: input.docStatus?.trim() || "Controlled",
   };
 
   if (!hasD1Credentials()) {
@@ -617,13 +815,10 @@ export async function createDocument(input: {
     return document;
   }
 
-  await d1Query(`INSERT INTO project_documents (id, project_id, title, file_url, uploaded_at) VALUES (?, ?, ?, ?, ?)`, [
-    document.id,
-    document.project_id,
-    document.title,
-    document.file_url,
-    document.uploaded_at,
-  ]);
+  await d1Query(
+    `INSERT INTO project_documents (id, project_id, title, file_url, uploaded_at, doc_status) VALUES (?, ?, ?, ?, ?, ?)`,
+    [document.id, document.project_id, document.title, document.file_url, document.uploaded_at, document.doc_status]
+  );
   return document;
 }
 
@@ -883,4 +1078,347 @@ export async function listPushSubscriptionsForCustomer(customerId: string): Prom
     return readLocal().pushSubscriptions.filter((s) => s.customer_id === customerId);
   }
   return d1Query<PushSubscription>("SELECT * FROM push_subscriptions WHERE customer_id = ?", [customerId]);
+}
+
+// --- Project metrics (Insight dashboard) -----------------------------------
+
+const EMPTY_METRICS: Omit<ProjectMetrics, "project_id" | "updated_at"> = {
+  location: null,
+  reporting_period: null,
+  physical_completion_pct: 0,
+  baseline_progress_pct: 0,
+  schedule_adherence_pct: 0,
+  approved_budget: 0,
+  actual_expenditure: 0,
+  committed_costs: 0,
+  forecast_final_cost: 0,
+  approved_variations: 0,
+  certified_work_value: 0,
+  outstanding_certified_payments: 0,
+  currency: "NGN",
+};
+
+export async function getProjectMetrics(projectId: string): Promise<ProjectMetrics> {
+  if (!hasD1Credentials()) {
+    const found = readLocal().projectMetrics.find((m) => m.project_id === projectId);
+    return found ?? { project_id: projectId, updated_at: new Date().toISOString(), ...EMPTY_METRICS };
+  }
+  const rows = await d1Query<ProjectMetrics>("SELECT * FROM project_metrics WHERE project_id = ?", [projectId]);
+  return rows[0] ?? { project_id: projectId, updated_at: new Date().toISOString(), ...EMPTY_METRICS };
+}
+
+export async function upsertProjectMetrics(
+  projectId: string,
+  input: Omit<ProjectMetrics, "project_id" | "updated_at">
+): Promise<void> {
+  const updatedAt = new Date().toISOString();
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    const idx = store.projectMetrics.findIndex((m) => m.project_id === projectId);
+    const row: ProjectMetrics = { project_id: projectId, updated_at: updatedAt, ...input };
+    if (idx >= 0) store.projectMetrics[idx] = row;
+    else store.projectMetrics.push(row);
+    writeLocal(store);
+    return;
+  }
+  await d1Query(
+    `INSERT INTO project_metrics (
+       project_id, location, reporting_period, physical_completion_pct, baseline_progress_pct,
+       schedule_adherence_pct, approved_budget, actual_expenditure, committed_costs, forecast_final_cost,
+       approved_variations, certified_work_value, outstanding_certified_payments, currency, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(project_id) DO UPDATE SET
+       location = excluded.location, reporting_period = excluded.reporting_period,
+       physical_completion_pct = excluded.physical_completion_pct, baseline_progress_pct = excluded.baseline_progress_pct,
+       schedule_adherence_pct = excluded.schedule_adherence_pct, approved_budget = excluded.approved_budget,
+       actual_expenditure = excluded.actual_expenditure, committed_costs = excluded.committed_costs,
+       forecast_final_cost = excluded.forecast_final_cost, approved_variations = excluded.approved_variations,
+       certified_work_value = excluded.certified_work_value, outstanding_certified_payments = excluded.outstanding_certified_payments,
+       currency = excluded.currency, updated_at = excluded.updated_at`,
+    [
+      projectId,
+      input.location,
+      input.reporting_period,
+      input.physical_completion_pct,
+      input.baseline_progress_pct,
+      input.schedule_adherence_pct,
+      input.approved_budget,
+      input.actual_expenditure,
+      input.committed_costs,
+      input.forecast_final_cost,
+      input.approved_variations,
+      input.certified_work_value,
+      input.outstanding_certified_payments,
+      input.currency,
+      updatedAt,
+    ]
+  );
+}
+
+// --- Work packages, expenditure points, milestones, risks, decisions ------
+// Same small shape repeated five times: list-for-project, create, delete.
+// Each list is admin-curated per project and shown as-is in the portal.
+
+export async function listWorkPackages(projectId: string): Promise<WorkPackage[]> {
+  if (!hasD1Credentials()) {
+    return readLocal()
+      .workPackages.filter((w) => w.project_id === projectId)
+      .sort((a, b) => a.order_index - b.order_index);
+  }
+  return d1Query<WorkPackage>("SELECT * FROM work_packages WHERE project_id = ? ORDER BY order_index ASC", [
+    projectId,
+  ]);
+}
+
+export async function createWorkPackage(input: {
+  projectId: string;
+  name: string;
+  percentComplete: number;
+  orderIndex: number;
+}): Promise<WorkPackage> {
+  const row: WorkPackage = {
+    id: newId(),
+    project_id: input.projectId,
+    name: input.name.trim(),
+    percent_complete: input.percentComplete,
+    order_index: input.orderIndex,
+    created_at: new Date().toISOString(),
+  };
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.workPackages.push(row);
+    writeLocal(store);
+    return row;
+  }
+  await d1Query(
+    `INSERT INTO work_packages (id, project_id, name, percent_complete, order_index, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    [row.id, row.project_id, row.name, row.percent_complete, row.order_index, row.created_at]
+  );
+  return row;
+}
+
+export async function deleteWorkPackage(id: string): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.workPackages = store.workPackages.filter((w) => w.id !== id);
+    writeLocal(store);
+    return;
+  }
+  await d1Query("DELETE FROM work_packages WHERE id = ?", [id]);
+}
+
+export async function listExpenditurePoints(projectId: string): Promise<ExpenditurePoint[]> {
+  if (!hasD1Credentials()) {
+    return readLocal()
+      .expenditurePoints.filter((e) => e.project_id === projectId)
+      .sort((a, b) => a.order_index - b.order_index);
+  }
+  return d1Query<ExpenditurePoint>(
+    "SELECT * FROM expenditure_points WHERE project_id = ? ORDER BY order_index ASC",
+    [projectId]
+  );
+}
+
+export async function createExpenditurePoint(input: {
+  projectId: string;
+  periodLabel: string;
+  plannedCumulative: number;
+  actualCumulative: number;
+  orderIndex: number;
+}): Promise<ExpenditurePoint> {
+  const row: ExpenditurePoint = {
+    id: newId(),
+    project_id: input.projectId,
+    period_label: input.periodLabel.trim(),
+    planned_cumulative: input.plannedCumulative,
+    actual_cumulative: input.actualCumulative,
+    order_index: input.orderIndex,
+    created_at: new Date().toISOString(),
+  };
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.expenditurePoints.push(row);
+    writeLocal(store);
+    return row;
+  }
+  await d1Query(
+    `INSERT INTO expenditure_points (id, project_id, period_label, planned_cumulative, actual_cumulative, order_index, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [row.id, row.project_id, row.period_label, row.planned_cumulative, row.actual_cumulative, row.order_index, row.created_at]
+  );
+  return row;
+}
+
+export async function deleteExpenditurePoint(id: string): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.expenditurePoints = store.expenditurePoints.filter((e) => e.id !== id);
+    writeLocal(store);
+    return;
+  }
+  await d1Query("DELETE FROM expenditure_points WHERE id = ?", [id]);
+}
+
+export async function listMilestones(projectId: string): Promise<Milestone[]> {
+  if (!hasD1Credentials()) {
+    return readLocal()
+      .milestones.filter((m) => m.project_id === projectId)
+      .sort((a, b) => a.order_index - b.order_index);
+  }
+  return d1Query<Milestone>("SELECT * FROM milestones WHERE project_id = ? ORDER BY order_index ASC", [projectId]);
+}
+
+export async function createMilestone(input: {
+  projectId: string;
+  name: string;
+  baselineDate: string;
+  forecastActualDate: string;
+  status: Milestone["status"];
+  orderIndex: number;
+}): Promise<Milestone> {
+  const row: Milestone = {
+    id: newId(),
+    project_id: input.projectId,
+    name: input.name.trim(),
+    baseline_date: input.baselineDate,
+    forecast_actual_date: input.forecastActualDate,
+    status: input.status,
+    order_index: input.orderIndex,
+    created_at: new Date().toISOString(),
+  };
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.milestones.push(row);
+    writeLocal(store);
+    return row;
+  }
+  await d1Query(
+    `INSERT INTO milestones (id, project_id, name, baseline_date, forecast_actual_date, status, order_index, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [row.id, row.project_id, row.name, row.baseline_date, row.forecast_actual_date, row.status, row.order_index, row.created_at]
+  );
+  return row;
+}
+
+export async function deleteMilestone(id: string): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.milestones = store.milestones.filter((m) => m.id !== id);
+    writeLocal(store);
+    return;
+  }
+  await d1Query("DELETE FROM milestones WHERE id = ?", [id]);
+}
+
+export async function listRiskItems(projectId: string): Promise<RiskItem[]> {
+  if (!hasD1Credentials()) {
+    return readLocal()
+      .riskItems.filter((r) => r.project_id === projectId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  return d1Query<RiskItem>("SELECT * FROM risk_items WHERE project_id = ? ORDER BY created_at DESC", [projectId]);
+}
+
+export async function createRiskItem(input: {
+  projectId: string;
+  title: string;
+  domain: string;
+  owner: string;
+  severity: RiskItem["severity"];
+  status: string;
+}): Promise<RiskItem> {
+  const row: RiskItem = {
+    id: newId(),
+    project_id: input.projectId,
+    title: input.title.trim(),
+    domain: input.domain.trim(),
+    owner: input.owner.trim(),
+    severity: input.severity,
+    status: input.status.trim() || "Under review",
+    created_at: new Date().toISOString(),
+  };
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.riskItems.push(row);
+    writeLocal(store);
+    return row;
+  }
+  await d1Query(
+    `INSERT INTO risk_items (id, project_id, title, domain, owner, severity, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [row.id, row.project_id, row.title, row.domain, row.owner, row.severity, row.status, row.created_at]
+  );
+  return row;
+}
+
+export async function deleteRiskItem(id: string): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.riskItems = store.riskItems.filter((r) => r.id !== id);
+    writeLocal(store);
+    return;
+  }
+  await d1Query("DELETE FROM risk_items WHERE id = ?", [id]);
+}
+
+export async function listDecisions(projectId: string): Promise<Decision[]> {
+  if (!hasD1Credentials()) {
+    return readLocal()
+      .decisions.filter((d) => d.project_id === projectId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  return d1Query<Decision>("SELECT * FROM decisions WHERE project_id = ? ORDER BY created_at DESC", [projectId]);
+}
+
+export async function createDecision(input: {
+  projectId: string;
+  reference: string;
+  description: string;
+  dueDate: string;
+  owner: string;
+  status: Decision["status"];
+}): Promise<Decision> {
+  const row: Decision = {
+    id: newId(),
+    project_id: input.projectId,
+    reference: input.reference.trim(),
+    description: input.description.trim(),
+    due_date: input.dueDate,
+    owner: input.owner.trim(),
+    status: input.status,
+    created_at: new Date().toISOString(),
+  };
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.decisions.push(row);
+    writeLocal(store);
+    return row;
+  }
+  await d1Query(
+    `INSERT INTO decisions (id, project_id, reference, description, due_date, owner, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [row.id, row.project_id, row.reference, row.description, row.due_date, row.owner, row.status, row.created_at]
+  );
+  return row;
+}
+
+export async function updateDecisionStatus(id: string, status: Decision["status"]): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    const d = store.decisions.find((x) => x.id === id);
+    if (d) {
+      d.status = status;
+      writeLocal(store);
+    }
+    return;
+  }
+  await d1Query("UPDATE decisions SET status = ? WHERE id = ?", [status, id]);
+}
+
+export async function deleteDecision(id: string): Promise<void> {
+  if (!hasD1Credentials()) {
+    const store = readLocal();
+    store.decisions = store.decisions.filter((d) => d.id !== id);
+    writeLocal(store);
+    return;
+  }
+  await d1Query("DELETE FROM decisions WHERE id = ?", [id]);
 }

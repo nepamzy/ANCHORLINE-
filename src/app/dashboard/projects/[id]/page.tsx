@@ -5,12 +5,19 @@ import {
   listReportsForProject,
   listDocumentsForProject,
   listInvoicesForProject,
+  getProjectMetrics,
+  listWorkPackages,
+  listExpenditurePoints,
+  listMilestones,
+  listRiskItems,
+  listDecisions,
 } from "@/lib/portal-db";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { AddReportForm } from "./AddReportForm";
 import { AddDocumentForm } from "./AddDocumentForm";
 import { AddInvoiceForm } from "./AddInvoiceForm";
 import { InvoiceList } from "./InvoiceList";
+import { InsightEditor } from "./InsightEditor";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -21,12 +28,19 @@ export default async function DashboardProjectDetailPage({ params }: { params: P
   const project = await getProjectById(id);
   if (!project) notFound();
 
-  const [customer, reports, documents, invoices] = await Promise.all([
-    getCustomerById(project.customer_id),
-    listReportsForProject(project.id),
-    listDocumentsForProject(project.id),
-    listInvoicesForProject(project.id),
-  ]);
+  const [customer, reports, documents, invoices, metrics, workPackages, expenditurePoints, milestones, risks, decisions] =
+    await Promise.all([
+      getCustomerById(project.customer_id),
+      listReportsForProject(project.id),
+      listDocumentsForProject(project.id),
+      listInvoicesForProject(project.id),
+      getProjectMetrics(project.id),
+      listWorkPackages(project.id),
+      listExpenditurePoints(project.id),
+      listMilestones(project.id),
+      listRiskItems(project.id),
+      listDecisions(project.id),
+    ]);
 
   return (
     <div>
@@ -100,6 +114,16 @@ export default async function DashboardProjectDetailPage({ params }: { params: P
           <InvoiceList invoices={invoices} />
         </div>
       </div>
+
+      <InsightEditor
+        projectId={project.id}
+        metrics={metrics}
+        workPackages={workPackages}
+        expenditurePoints={expenditurePoints}
+        milestones={milestones}
+        risks={risks}
+        decisions={decisions}
+      />
     </div>
   );
 }

@@ -7,6 +7,7 @@ export function AddDocumentForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [fileUrl, setFileUrl] = useState("");
+  const [docStatus, setDocStatus] = useState("Controlled");
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState("");
@@ -50,7 +51,7 @@ export function AddDocumentForm({ projectId }: { projectId: string }) {
       const res = await fetch(`/api/admin/projects/${projectId}/documents`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, fileUrl }),
+        body: JSON.stringify({ title, fileUrl, docStatus }),
       });
       const result = await res.json();
       if (!res.ok || !result.ok) {
@@ -88,6 +89,22 @@ export function AddDocumentForm({ projectId }: { projectId: string }) {
           onChange={(e) => setTitle(e.target.value)}
           className={fieldClasses}
         />
+      </div>
+
+      <div className="mt-3">
+        <label htmlFor="doc-status" className="text-xs font-medium text-navy-900">
+          Status shown to the client
+        </label>
+        <select
+          id="doc-status"
+          value={docStatus}
+          onChange={(e) => setDocStatus(e.target.value)}
+          className={fieldClasses}
+        >
+          <option value="Published">Published</option>
+          <option value="Controlled">Controlled</option>
+          <option value="Updated periodically">Updated periodically</option>
+        </select>
       </div>
 
       <div className="mt-3">

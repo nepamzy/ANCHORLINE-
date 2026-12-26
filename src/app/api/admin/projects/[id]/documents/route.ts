@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { id: projectId } = await params;
 
-  let body: { title?: unknown; fileUrl?: unknown };
+  let body: { title?: unknown; fileUrl?: unknown; docStatus?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -19,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const fileUrl = typeof body.fileUrl === "string" ? body.fileUrl.trim() : "";
+  const docStatus = typeof body.docStatus === "string" ? body.docStatus.trim() : "";
 
   if (!title) {
     return NextResponse.json({ ok: false, error: "Please give the document a title." }, { status: 400 });
@@ -27,6 +28,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ ok: false, error: "Please upload a file first." }, { status: 400 });
   }
 
-  const document = await createDocument({ projectId, title, fileUrl });
+  const document = await createDocument({ projectId, title, fileUrl, docStatus: docStatus || null });
   return NextResponse.json({ ok: true, document });
 }
