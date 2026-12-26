@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listAllProjects, ensurePortalSchema } from "@/lib/portal-db";
+import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
 
 export default async function DashboardProjectsPage() {
   await ensurePortalSchema();
@@ -7,8 +8,14 @@ export default async function DashboardProjectsPage() {
 
   return (
     <div>
-      <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Client Portal</p>
-      <h1 className="mt-1 text-2xl font-bold text-navy-900">Projects</h1>
+      <div className="flex items-center gap-2">
+
+        <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+
+        <p className="text-sm font-medium text-slate">Client portal</p>
+
+      </div>
+      <h1 className="mt-2 text-2xl font-bold text-navy-900">Projects</h1>
       <p className="mt-2 max-w-xl text-slate">
         Every project linked to a client account. Open one to add site-visit reports and documents.
       </p>

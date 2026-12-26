@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
 import type {
   ProjectMetrics,
   WorkPackage,
@@ -50,8 +51,11 @@ export function InsightEditor({
 }) {
   return (
     <div className="mt-8">
-      <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Insight dashboard</p>
-      <h2 className="mt-1 text-xl font-bold text-navy-900">Project intelligence data</h2>
+      <div className="flex items-center gap-2">
+        <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+        <p className="text-sm font-medium text-slate">Insight dashboard</p>
+      </div>
+      <h2 className="mt-2 text-xl font-bold text-navy-900">Project intelligence data</h2>
       <p className="mt-1 max-w-2xl text-sm text-slate">
         What the client sees on their Insight dashboard for this project — every figure below is real and
         admin-entered; the portal only computes percentages and deltas from it.

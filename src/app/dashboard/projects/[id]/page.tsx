@@ -18,6 +18,7 @@ import { AddDocumentForm } from "./AddDocumentForm";
 import { AddInvoiceForm } from "./AddInvoiceForm";
 import { InvoiceList } from "./InvoiceList";
 import { InsightEditor } from "./InsightEditor";
+import { BenchmarkMark } from "@/components/ui/BenchmarkMark";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -44,8 +45,14 @@ export default async function DashboardProjectDetailPage({ params }: { params: P
 
   return (
     <div>
-      <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Client Portal</p>
-      <h1 className="mt-1 text-2xl font-bold text-navy-900">{project.name}</h1>
+      <div className="flex items-center gap-2">
+
+        <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+
+        <p className="text-sm font-medium text-slate">Client portal</p>
+
+      </div>
+      <h1 className="mt-2 text-2xl font-bold text-navy-900">{project.name}</h1>
       <p className="mt-1 text-slate">
         {customer ? `${customer.name} · ${customer.email}` : "Unknown client"}
         {project.tier ? ` · ${project.tier}` : ""}
