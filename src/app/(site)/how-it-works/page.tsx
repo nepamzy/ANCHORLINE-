@@ -37,7 +37,7 @@ export default async function HowItWorksPage() {
               <Flow
                 as="p"
                 text={String(s.step)}
-                className="text-[clamp(5rem,11vw,10rem)] leading-[0.8] font-[680] tracking-tighter text-gold-500 [font-stretch:125%]"
+                className="text-[clamp(3.75rem,6.5vw,6.5rem)] leading-[0.8] font-[680] tracking-tighter text-gold-500 [font-stretch:125%]"
               />
               <Flow text={s.title} className="t-h1 text-navy-900" />
               <p className="max-w-[44ch] text-xl text-slate lg:pt-3">{s.body}</p>

@@ -49,7 +49,7 @@ export default async function AboutPage() {
       />
 
       <Section>
-        <p className="t-h3 max-w-[56ch] !leading-snug !font-medium !tracking-normal text-navy-900">
+        <p className="max-w-[62ch] text-lg leading-relaxed font-medium text-navy-900 lg:text-2xl lg:leading-snug">
           {aboutContent.narrative}
         </p>
         <ul className="mt-14 grid gap-x-12 gap-y-6 lg:grid-cols-2">
