@@ -5,7 +5,11 @@ import { SaveBar } from "../SaveBar";
 import { MediaField } from "../MediaField";
 import type { HomeContent } from "@/lib/content";
 
-const empty: HomeContent = { heroDescription: "", positioning: [], images: { heroVideo: "" } };
+const empty: HomeContent = {
+  heroDescription: "",
+  positioning: [],
+  images: { heroVideo: "", heroVideoMobile: "", heroVideoPoster: "" },
+};
 
 export default function HomeEditor() {
   const { value, setValue, loading, meta, status, error, saveDraft, publish } = useSectionDraft<HomeContent>(
@@ -28,10 +32,26 @@ export default function HomeEditor() {
       <div className="mt-6 max-w-2xl space-y-8">
         <MediaField
           label="Homepage hero video"
-          hint="This is the only video on the whole site, the full-screen background behind the homepage headline."
+          hint="This is the only video on the whole site, the full-screen background behind the homepage headline. Keep this compressed (a few MB, not hundreds) — it loads on every visit."
           kind="video"
           value={value.images.heroVideo}
           onChange={(heroVideo) => setValue({ ...value, images: { ...value.images, heroVideo } })}
+        />
+
+        <MediaField
+          label="Hero video — phone version (optional)"
+          hint="A smaller, lower-resolution version served to phones instead of the desktop file, to save data and load faster. Leave blank to always use the file above."
+          kind="video"
+          value={value.images.heroVideoMobile ?? ""}
+          onChange={(heroVideoMobile) => setValue({ ...value, images: { ...value.images, heroVideoMobile } })}
+        />
+
+        <MediaField
+          label="Hero video poster image"
+          hint="Shown instantly while the video itself is still loading, instead of a blank black box."
+          kind="image"
+          value={value.images.heroVideoPoster ?? ""}
+          onChange={(heroVideoPoster) => setValue({ ...value, images: { ...value.images, heroVideoPoster } })}
         />
 
         <div>

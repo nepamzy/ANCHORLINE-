@@ -9,6 +9,8 @@
     { "title": "Nationwide reach", "body": "Abuja-based, with coverage arranged for projects in other states." }
   ],
   "images": {
-    "heroVideo": "/assets/site-videos/site-wide-pan.mp4"
+    "heroVideo": "/assets/site-videos/site-wide-pan.mp4",
+    "heroVideoMobile": "",
+    "heroVideoPoster": ""
   }
 }

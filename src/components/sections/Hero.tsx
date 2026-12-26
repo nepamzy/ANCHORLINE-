@@ -14,7 +14,17 @@ import { business, contactNav, trustPillars, heroRotatingLines } from "@/content
  * section directly below, on the normal page background, not floating on
  * top of the footage.
  */
-export function Hero({ heroDescription, videoSrc }: { heroDescription: string; videoSrc: string }) {
+export function Hero({
+  heroDescription,
+  videoSrc,
+  videoSrcMobile,
+  poster,
+}: {
+  heroDescription: string;
+  videoSrc: string;
+  videoSrcMobile?: string;
+  poster?: string;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [nameLead, nameAccent] = splitCompanyName(business.name);
@@ -32,7 +42,7 @@ export function Hero({ heroDescription, videoSrc }: { heroDescription: string; v
         {videoSrc && (
           <video
             ref={videoRef}
-            src={videoSrc}
+            poster={poster || undefined}
             autoPlay
             loop
             muted
@@ -40,6 +50,8 @@ export function Hero({ heroDescription, videoSrc }: { heroDescription: string; v
             preload="metadata"
             className="absolute inset-0 h-full w-full object-cover"
           >
+            {videoSrcMobile && <source src={videoSrcMobile} type="video/mp4" media="(max-width: 767px)" />}
+            <source src={videoSrc} type="video/mp4" />
             Your browser does not support embedded video.
           </video>
         )}

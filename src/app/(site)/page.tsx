@@ -47,7 +47,12 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <Hero heroDescription={heroDescription} videoSrc={homeImages.heroVideo} />
+      <Hero
+        heroDescription={heroDescription}
+        videoSrc={homeImages.heroVideo}
+        videoSrcMobile={homeImages.heroVideoMobile}
+        poster={homeImages.heroVideoPoster}
+      />
 
       <TrustStrip />
 

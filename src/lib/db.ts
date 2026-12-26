@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 /**
  * Persistent storage for the client CMS: Cloudflare D1 (SQLite at the
@@ -121,6 +122,37 @@ async function getRow(key: string): Promise<Row | null> {
   return rows[0] ? parseD1Row(rows[0]) : null;
 }
 
+function publishedCacheTag(key: string): string {
+  return `content-published:${key}`;
+}
+
+/**
+ * Published content is read on every public page view, but only ever
+ * changes when an admin clicks Publish — so it's cached indefinitely
+ * (no time-based revalidation) and invalidated by tag exactly when
+ * that happens (see publishSection below), instead of re-querying D1
+ * over HTTP on every single request. Draft reads (the dashboard editor)
+ * deliberately bypass this and stay live, since an admin needs to see
+ * their own unsaved/unpublished edits immediately.
+ *
+ * unstable_cache's `tags` option is fixed per call, not per argument,
+ * so this builds one cache entry per section key on demand — Next
+ * keys the cache off the string in the second argument (unique per
+ * key), not off this factory function's identity, so calling it fresh
+ * on every invocation is the correct, documented pattern for a
+ * per-argument tag.
+ */
+function getCachedPublishedJson(key: string): Promise<unknown> {
+  return unstable_cache(
+    async () => {
+      const rows = await d1Query<D1Row>("SELECT published_json FROM content_sections WHERE key = ?", [key]);
+      return rows[0] ? JSON.parse(rows[0].published_json) : null;
+    },
+    [`content-published-${key}`],
+    { tags: [publishedCacheTag(key)], revalidate: false }
+  )();
+}
+
 export async function seedSectionIfMissing(key: string, initial: unknown): Promise<void> {
   if (!hasD1Credentials()) {
     const store = readLocalStore();
@@ -144,9 +176,12 @@ export async function seedSectionIfMissing(key: string, initial: unknown): Promi
 }
 
 export async function getPublished<T>(key: string, fallback: T): Promise<T> {
-  const row = await getRow(key);
-  if (!row) return fallback;
-  return row.published_json as T;
+  if (!hasD1Credentials()) {
+    const row = getRowLocal(key);
+    return row ? (row.published_json as T) : fallback;
+  }
+  const published = await getCachedPublishedJson(key);
+  return published === null ? fallback : (published as T);
 }
 
 export async function getDraft<T>(key: string, fallback: T): Promise<T> {
@@ -191,6 +226,11 @@ export async function publishSection(key: string): Promise<void> {
     `UPDATE content_sections SET published_json = draft_json, published_at = ? WHERE key = ?`,
     [new Date().toISOString(), key]
   );
+  // { expire: 0 } (not the "max" profile) so the very next request after
+  // Publish is a guaranteed fresh read, not one more stale-while-revalidate
+  // cycle — publishing is a deliberate, infrequent admin action, not
+  // something that benefits from serving one more round of old content.
+  revalidateTag(publishedCacheTag(key), { expire: 0 });
 }
 
 export async function getSectionMeta(
