@@ -97,7 +97,7 @@ export function Header({ tiers }: { tiers: Tier[] }) {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   aria-current={pathname === item.href ? "page" : undefined}
-                  className="flow-load block py-2.5 text-[1.9rem] leading-tight font-[640] tracking-tight [font-stretch:114%] aria-[current=page]:text-gold-400"
+                  className="flow-load block py-2.5 text-[1.55rem] leading-tight font-[640] tracking-tight [font-stretch:114%] aria-[current=page]:text-gold-400"
                 >
                   <Words text={item.label} from={i} />
                 </Link>

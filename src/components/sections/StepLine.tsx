@@ -30,7 +30,7 @@ export function StepLine({ steps }: { steps: HowItWorksStep[] }) {
             key={s.step}
             className={`transition-opacity duration-700 motion-reduce:opacity-100 noscript:opacity-100 ${i < reached ? "opacity-100" : "opacity-45"}`}
           >
-            <span aria-hidden className="block text-5xl leading-none font-[680] tracking-tighter text-gold-600 tabular-nums [font-stretch:125%]">
+            <span aria-hidden className="block text-4xl leading-none font-[680] tracking-tighter text-gold-600 tabular-nums [font-stretch:125%]">
               {s.step}
             </span>
             <h3 className="t-h3 mt-4 text-navy-900">{s.title}</h3>
