@@ -1,4 +1,5 @@
 import { Container } from "./Container";
+import { BenchmarkMark } from "./BenchmarkMark";
 
 /**
  * Full-bleed interior-page hero: photo fills the band, a dark gradient
@@ -38,15 +39,16 @@ export function PageHero({
       />
       <Container className="relative">
         {eyebrow && (
-          <p
-            className="font-mono text-xs tracking-[0.3em] text-gold-400 uppercase animate-fade-up motion-reduce:animate-none"
+          <div
+            className="flex items-center gap-2 animate-fade-up motion-reduce:animate-none"
             style={{ animationDelay: "0ms" }}
           >
-            {eyebrow}
-          </p>
+            <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-400" />
+            <p className="text-sm font-medium text-paper/70">{eyebrow}</p>
+          </div>
         )}
         <h1
-          className="mt-4 max-w-2xl font-display text-4xl font-medium tracking-tight text-paper sm:text-5xl animate-fade-up motion-reduce:animate-none"
+          className="mt-5 max-w-2xl font-display text-4xl font-medium tracking-tight text-paper sm:text-5xl animate-fade-up motion-reduce:animate-none"
           style={{ animationDelay: "80ms" }}
         >
           {title}

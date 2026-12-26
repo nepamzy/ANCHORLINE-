@@ -1,4 +1,5 @@
 import { Container } from "./Container";
+import { BenchmarkMark } from "./BenchmarkMark";
 
 export function PageHeader({
   eyebrow,
@@ -35,12 +36,13 @@ export function PageHeader({
           }
         >
           {eyebrow && (
-            <p
-              className="text-sm font-semibold uppercase tracking-wide text-gold-600 animate-fade-up motion-reduce:animate-none"
+            <div
+              className="flex items-center gap-2 animate-fade-up motion-reduce:animate-none"
               style={{ animationDelay: "0ms" }}
             >
-              {eyebrow}
-            </p>
+              <BenchmarkMark className="h-5 w-5 shrink-0 text-gold-600" />
+              <p className="text-sm font-medium text-slate">{eyebrow}</p>
+            </div>
           )}
           <h1
             className="mt-2 text-3xl sm:text-4xl font-bold text-navy-900 animate-fade-up motion-reduce:animate-none"

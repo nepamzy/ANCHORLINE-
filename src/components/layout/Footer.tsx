@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { business, contactNav } from "@/content/site";
 import { getContactInfo, whatsappHrefFor } from "@/lib/content";
@@ -25,9 +26,7 @@ export async function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold-500 font-mono text-sm text-gold-400">
-                ⚓
-              </span>
+              <Image src="/assets/logo/anchorline-mark.png" alt="" width={443} height={457} className="h-8 w-auto" />
               <span className="font-display text-lg font-medium text-white">{business.name}</span>
             </div>
             <p className="mt-3 max-w-[34ch] text-sm text-white/65">{business.tagline}</p>
